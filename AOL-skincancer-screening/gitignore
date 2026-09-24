@@ -1,0 +1,25 @@
+# Node
+node_modules/
+dist/
+build/
+.env
+*.log
+
+# Python (ml-service)
+apps/ml-service/__pycache__/
+apps/ml-service/**/__pycache__/
+apps/ml-service/venv/
+apps/ml-service/.venv/
+*.pyc
+
+# Model & data — jangan commit, terlalu besar & cepat usang
+*.pkl
+apps/ml-service/data/raw/
+apps/ml-service/data/processed/
+
+# Editor & OS
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+.claude/
