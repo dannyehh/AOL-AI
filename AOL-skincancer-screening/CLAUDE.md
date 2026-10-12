@@ -4,7 +4,7 @@ Konteks project ini untuk Claude Code. Baca dulu sebelum mulai kerja — ini men
 
 ## Tentang project
 
-Alat bantu skrining awal risiko kanker kulit dari foto, untuk PKM-KC 2025 (SDG 3). **Bukan** alat diagnosis — bukan produk medis siap pakai. Prototipe akademik dengan budget Rp5–8 juta, tim 5 orang, jendela eksekusi teknis inti ~1 bulan (roadmap sekuensial per minggu), sisa waktu formal 3–4 bulan dipakai untuk PKP2, revisi, dan pelaporan sesuai panduan PKM-KC.
+Alat bantu skrining awal risiko kanker kulit dari foto, untuk PKM-KC 2025 (SDG 3). **Bukan** alat diagnosis — bukan produk medis siap pakai. Prototipe akademik mahasiswa, tim 5 orang, jendela eksekusi teknis inti ~1 bulan (roadmap sekuensial per minggu), sisa waktu formal 3–4 bulan dipakai untuk PKP2, revisi, dan pelaporan sesuai panduan PKM-KC.
 
 Repo ini **bukan deliverable resmi ke PKM** — yang dinilai adalah proposal PDF dan presentasi ke dosen pendamping (bukan lomba dengan juri yang clone repo). Jadi jangan over-invest waktu ke polesan repo di luar kebutuhan tim sendiri.
 
@@ -88,6 +88,14 @@ Response: {
 ## Kalau ragu
 
 Kalau sebuah perubahan berpotensi mengubah scope, biaya (nambah dependency berbayar), algoritma inti, atau framing medis produk — tanya dulu ke user sebelum eksekusi, jangan asumsikan.
+
+## Pola pikir kritis yang diharapkan
+
+Jangan asal ikut nama, struktur, atau pola dari referensi/proyek lain tanpa verifikasi maknanya di konteks project ini. Nama yang sama bisa berarti beda total di tempat lain — cek isi/tujuannya, bukan cuma cocokin namanya.
+
+Contoh kasus nyata yang pernah kejadian di project ini: file `docs/methodology.md` sempat diisi "cara tim berkolaborasi" hanya karena nama filenya mengikuti pola repo referensi lain — padahal di repo itu, "methodology" berarti metodologi teknis produk (scoring/algoritma), bukan manajemen tim. Dua hal itu gak ada hubungannya sama sekali.
+
+Kalau ada ambiguitas antara dua interpretasi yang sama-sama masuk akal soal apa isi/maksud sesuatu, **tunjukkan keduanya ke user dan biarkan mereka pilih** — jangan diam-diam pilih salah satu asumsi dan lanjut eksekusi. Lebih baik nanya dulu dan kelihatan lambat, daripada cepat tapi salah arah dan harus dibongkar ulang.
 
 ## Git
 
