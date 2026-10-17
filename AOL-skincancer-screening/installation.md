@@ -41,15 +41,18 @@ cd ../..
 
 `requirements.txt` di `apps/ml-service` minimal berisi:
 ```
+torch
+torchvision
+timm
 opencv-python
 scikit-learn
-scikit-image
 pandas
 numpy
-shap
-joblib
+pillow
+grad-cam
 fastapi
 uvicorn
+python-multipart
 ```
 
 ## 4. Environment variables
@@ -90,7 +93,7 @@ Untuk ml-service, jalankan test Python dengan `pytest` dari dalam `apps/ml-servi
 
 ## Model terlatih
 
-File model (`.pkl`) **tidak** disimpan di git (lihat `.gitignore`). Hasil training dari Google Colab harus diunduh manual dan ditaruh di path yang sesuai `MODEL_PATH` pada `.env` (default: `apps/ml-service/model/model_kanker_kulit.pkl`). Kalau file belum ada, ml-service tidak akan bisa jalan — training pipeline ada terpisah, lihat `docs/domain-knowledge.md` untuk konteks datasetnya.
+Bobot model EfficientNet (`.pth`) **tidak** disimpan di git (lihat `.gitignore`). Hasil fine-tuning dari Google Colab (GPU) harus diunduh manual dan ditaruh di path yang sesuai `MODEL_PATH` pada `.env` (default: `apps/ml-service/model/efficientnet_b0_skin.pth`). Inference berjalan di CPU, tidak butuh GPU lokal. Pakai versi `torch`/`timm` yang sama dengan saat training. Kalau file belum ada, ml-service tidak akan bisa jalan — training pipeline ada terpisah, lihat `docs/domain-knowledge.md` untuk konteks datasetnya.
 
 ## Troubleshooting umum
 
@@ -99,4 +102,4 @@ File model (`.pkl`) **tidak** disimpan di git (lihat `.gitignore`). Hasil traini
 | `npm install` gagal di workspace | Pastikan Node.js versi 20+, cek dengan `node --version` |
 | `ModuleNotFoundError` di ml-service | venv belum diaktifkan sebelum `pip install`/menjalankan server |
 | API gateway gak bisa connect ke ml-service | Cek `ML_SERVICE_URL` di `.env` sesuai port ml-service yang aktif |
-| Model gak ketemu saat inference | Path `MODEL_PATH` di `.env` belum sesuai lokasi file `.pkl` yang diunduh |
+| Model gak ketemu saat inference | Path `MODEL_PATH` di `.env` belum sesuai lokasi file `.pth` yang diunduh |

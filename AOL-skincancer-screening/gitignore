@@ -14,6 +14,9 @@ apps/ml-service/.venv/
 
 # Model & data — jangan commit, terlalu besar & cepat usang
 *.pkl
+*.pth
+*.pt
+*.onnx
 apps/ml-service/data/raw/
 apps/ml-service/data/processed/
 

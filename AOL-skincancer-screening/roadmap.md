@@ -11,7 +11,7 @@ Pengembangan teknis inti dikompres jadi **1 bulan, alur sekuensial** — seluruh
 Seluruh tim, bukan cuma ML/backend lead.
 
 - Eksplorasi dataset HAM10000 bersama
-- Menyepakati skema fitur (ABCD rule + tekstur GLCM)
+- Menyepakati konfigurasi model (EfficientNet-B0, resolusi input, augmentasi, strategi class imbalance)
 - Menulis kontrak API (lihat `docs/architecture.md`) sebelum kerja dipisah
 - Menyepakati wireframe UI bersama
 
@@ -21,7 +21,7 @@ Seluruh tim, bukan cuma ML/backend lead.
 
 Checkpoint harian ~15 menit menggantikan sync mingguan.
 
-- ML lead: ekstraksi fitur otomatis + training model awal
+- ML lead: pipeline data gambar + fine-tuning EfficientNet-B0 (Colab GPU) + model awal
 - Backend lead: implementasi endpoint sesuai kontrak Minggu 1
 - Frontend lead: bangun UI sesuai wireframe, connect ke dummy endpoint dulu
 
@@ -33,7 +33,7 @@ Setiap anggota **wajib** mencoba alur end-to-end sendiri minimal sekali.
 
 - Gabungkan semua komponen
 - Uji dengan foto kamera HP asli (bukan cuma dataset dermatoskop)
-- Tambahkan SHAP, confidence score, ringkasan naratif
+- Tambahkan Grad-CAM, confidence score (terkalibrasi), ringkasan naratif
 
 **Output:** prototipe fungsional utuh.
 
@@ -59,7 +59,7 @@ Bukan pengembangan inti lagi — kewajiban administratif dengan jadwal tetap dar
 | Peran | Minggu 1 | Minggu 2 | Minggu 3 | Minggu 4 |
 |---|---|---|---|---|
 | Ketua | Kontrak API bareng, draf proposal | Pantau checkpoint, laporan kemajuan | Koordinasi testing lintas peran | Materi PKP2, evaluasi akhir |
-| ML/data lead | Eksplorasi dataset, skema fitur | Ekstraksi fitur + training awal | Testing end-to-end, SHAP | Evaluasi model, dokumentasi |
+| ML/data lead | Eksplorasi dataset, konfigurasi model | Pipeline gambar + fine-tuning awal | Testing end-to-end, Grad-CAM | Evaluasi model, dokumentasi |
 | Backend lead | Kontrak API, setup skeleton | Endpoint nyata | Integrasi penuh, bugfix | Stabilisasi final |
 | Frontend lead | Wireframe bareng tim | UI + dummy data | Connect API asli, uji end-to-end | Polish UI |
 | Dokumentasi & QA | Draf BAB 1–2 | Update logbook harian | Uji coba foto real | Video prototipe, laporan akhir |

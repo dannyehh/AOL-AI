@@ -14,17 +14,17 @@ Keterbatasan akses ke dermatolog, terutama di luar kota besar, membuat deteksi d
 
 Pengguna mengunggah foto lesi kulit dari kamera HP. Sistem:
 1. Memvalidasi kualitas foto (blur, pencahayaan, rambut menutupi lesi)
-2. Mengekstraksi fitur visual otomatis (asimetri, border, warna, diameter, tekstur) berbasis OpenCV — mengotomasi ABCD rule
-3. Mengklasifikasikan ke salah satu dari 7 kategori lesi kulit (dataset HAM10000)
-4. Menampilkan confidence score dan penjelasan kontribusi fitur (SHAP)
+2. Praproses citra (hair removal opsional, resize, normalisasi) berbasis OpenCV
+3. Mengklasifikasikan ke salah satu dari 7 kategori lesi kulit (dataset HAM10000) dengan EfficientNet (transfer learning)
+4. Menampilkan confidence score dan heatmap Grad-CAM (area citra yang paling memengaruhi prediksi)
 5. Memberi ringkasan naratif dan rekomendasi tindak lanjut (template-based, bukan LLM API)
 
 ## Yang membedakan pendekatan ini
 
 - **Bukan biner ganas/jinak** — 7 kelas klinis (mengikuti label `dx` HAM10000), lebih informatif daripada sekadar "berisiko/tidak".
 - **Transparan soal keyakinan model** — confidence score ditampilkan apa adanya, bukan vonis pasti.
-- **Bisa dijelaskan, bukan kotak hitam** — SHAP menunjukkan fitur mana yang mendorong prediksi tertentu.
-- **Tidak bergantung API pihak ketiga berbayar** — seluruh inferensi (OpenCV + scikit-learn) berjalan lokal, tanpa biaya operasional berulang.
+- **Bisa dijelaskan, bukan kotak hitam** — Grad-CAM menunjukkan bagian foto yang paling memengaruhi prediksi (bukan pembuktian kausal, hanya alat bantu sanity check).
+- **Tidak bergantung API pihak ketiga berbayar** — seluruh inferensi (OpenCV + PyTorch/EfficientNet) berjalan lokal di CPU, tanpa biaya operasional berulang.
 
 Rasional lengkap di balik tiap keputusan desain: **[docs/domain-knowledge.md](docs/domain-knowledge.md)**.
 
@@ -34,8 +34,8 @@ Rasional lengkap di balik tiap keputusan desain: **[docs/domain-knowledge.md](do
 |---|---|---|
 | Frontend | React, TypeScript, Vite | Iterasi cepat, konsisten dengan tooling tim |
 | API gateway | NestJS, TypeScript | Autentikasi & routing ke ML service |
-| ML service | Python — OpenCV, scikit-learn, SHAP | Preprocessing citra, ekstraksi fitur, klasifikasi, explainability |
-| Model | RandomForest/SVM (`.pkl`), dilatih offline di Google Colab dari HAM10000 | Ringan, tidak butuh GPU untuk inference |
+| ML service | Python — PyTorch (+ timm), OpenCV, Grad-CAM, FastAPI | Preprocessing citra, klasifikasi, explainability |
+| Model | EfficientNet-B0 (transfer learning dari ImageNet, bobot `.pth`), di-fine-tune offline di Google Colab dari HAM10000 | Akurat untuk citra, ringan (~5 juta parameter), inference cukup di CPU; training butuh GPU (Colab gratis cukup) |
 
 ## Arsitektur
 
@@ -44,13 +44,13 @@ Rasional lengkap di balik tiap keputusan desain: **[docs/domain-knowledge.md](do
 │  apps/web  (React)   │  HTTP  │  apps/api  (NestJS)   │  HTTP  │  apps/ml-service      │
 │                       │ ─────► │                       │ ─────► │  (Python)             │
 │  • Upload foto        │ ◄───── │  • Auth & routing      │ ◄───── │  • Preprocessing       │
-│  • Tampilkan hasil     │        │  • Validasi request    │        │  • Ekstraksi fitur     │
-│  • Confidence & SHAP   │        │                        │        │  • Klasifikasi + SHAP  │
+│  • Tampilkan hasil     │        │  • Validasi request    │        │  • Klasifikasi CNN     │
+│  • Confidence & CAM    │        │                        │        │  • EfficientNet + CAM  │
 └──────────────────────┘        └──────────────────────┘        └──────────┬───────────┘
                                                                               │ load
                                                                               ▼
                                                                    ┌──────────────────────┐
-                                                                   │  model.pkl            │
+                                                                   │  model.pth            │
                                                                    │  (training offline)   │
                                                                    └──────────────────────┘
 ```
@@ -69,7 +69,7 @@ Detail lengkap: **[docs/architecture.md](docs/architecture.md)**.
 │   ├── installation.md  Panduan setup lengkap
 │   ├── architecture.md  Alur data & keputusan desain
 │   ├── roadmap.md        Rencana eksekusi & jadwal formal PKM-KC
-│   └── domain-knowledge.md  ABCD rule, 7 kelas HAM10000, keterbatasan
+│   └── domain-knowledge.md  7 kelas HAM10000, ABCD rule (konteks klinis), keterbatasan
 ├── .env.example
 ├── .gitignore
 ├── .nvmrc

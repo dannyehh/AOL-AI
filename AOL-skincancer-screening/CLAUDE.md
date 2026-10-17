@@ -8,14 +8,14 @@ Lihat `README.md` untuk gambaran umum, `docs/architecture.md` untuk detail alur 
 
 - `apps/web` — React + TypeScript + Vite
 - `apps/api` — NestJS + TypeScript (gateway: auth, routing, validasi request)
-- `apps/ml-service` — Python (OpenCV untuk preprocessing & ekstraksi fitur, scikit-learn untuk klasifikasi, SHAP untuk explainability)
+- `apps/ml-service` — Python (PyTorch + timm untuk klasifikasi EfficientNet-B0 hasil fine-tuning, OpenCV untuk preprocessing citra, Grad-CAM untuk explainability, FastAPI untuk serving)
 
 `apps/web` dan `apps/api` ada di npm workspace (root `package.json`). `apps/ml-service` **bukan** bagian npm workspace — dikelola terpisah dengan `venv` + `requirements.txt`.
 
 ## Batasan keras — jangan dilanggar tanpa tanya dulu
 
 - **Jangan tambahkan dependency API LLM berbayar** (OpenAI, Claude API, dll) untuk logic inti klasifikasi atau ringkasan naratif. Ringkasan naratif pakai pendekatan template-based, bukan LLM call — ini keputusan sadar untuk menjaga biaya operasional nol dan tidak bergantung pihak ketiga (relevan untuk justifikasi RAB proposal).
-- **Jangan commit file model (`.pkl`) atau dataset mentah** ke git — sudah di-`.gitignore`, jangan di-override.
+- **Jangan commit bobot model (`.pth`, `.pt`, `.onnx`) atau dataset mentah** ke git — sudah di-`.gitignore`, jangan di-override.
 - **Jangan ubah framing produk** jadi "mendiagnosis" — selalu "membantu skrining awal, tetap harus dikonfirmasi dokter". Ini keputusan etis sekaligus mengurangi klaim medis yang berat dipertanggungjawabkan.
 - **Model klasifikasi 7 kelas** (mengikuti label `dx` HAM10000: `mel`, `bcc`, `akiec`, `bkl`, `nv`, `df`, `vasc`) — jangan disederhanakan diam-diam jadi biner tanpa didiskusikan, itu mengurangi nilai keaslian proposal.
 

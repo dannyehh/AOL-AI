@@ -16,21 +16,21 @@ Rasional ilmiah di balik keputusan desain sistem ini — bahasa disederhanakan b
 
 **Prinsip desain:** kesalahan model tidak simetris nilainya. Model bilang berbahaya padahal jinak (over-alert) hanya bikin orang periksa ke dokter yang sebenarnya tidak perlu — aman tapi merepotkan. Model bilang jinak padahal berbahaya (miss) jauh lebih berisiko. Sistem ini didesain condong ke sisi waspada saat ragu.
 
-## ABCD rule — dasar ekstraksi fitur
+## ABCD rule — konteks klinis (bukan lagi fitur input model)
 
-Bukan ciptaan tim ini — sudah dipakai dokter kulit secara manual sejak lama. Fitur yang diekstraksi otomatis lewat OpenCV mengikuti prinsip ini:
+Model klasifikasi adalah EfficientNet yang belajar langsung dari piksel, jadi fitur ABCD tidak lagi dihitung sebagai input. ABCD tetap dipertahankan di dokumentasi sebagai bahasa yang dipakai dokter kulit, untuk membaca heatmap Grad-CAM dan menjelaskan hasil ke pengguna. Bukan ciptaan tim ini — sudah dipakai dokter kulit secara manual sejak lama:
 
 - **Asymmetry (Asimetri)** — lesi normal cenderung simetris; bentuk tidak simetris adalah tanda waspada.
 - **Border (Batas tepi)** — normal: tepi halus & jelas. Waspada: tepi bergerigi/kabur.
 - **Color (Warna)** — normal: warna seragam. Waspada: banyak warna berbeda dalam satu lesi.
 - **Diameter (Ukuran)** — normal: umumnya kecil (<6mm). Waspada: lebih besar.
 
-Ditambah fitur tekstur (GLCM — kontras, homogenitas, energi) sebagai elemen tambahan di luar ABCD rule klasik, untuk menangkap detail tekstur permukaan lesi.
+Catatan: diameter dalam milimeter tidak bisa diukur dari foto tanpa skala referensi, jadi "<6mm" tidak dipakai sebagai kriteria otomatis.
 
-## Kenapa confidence score & SHAP
+## Kenapa confidence score & Grad-CAM
 
-- **Confidence score** (`predict_proba`) menunjukkan seberapa yakin model, bukan vonis pasti.
-- **SHAP** menjelaskan fitur mana (asimetri? warna?) yang paling mendorong prediksi untuk foto tertentu — supaya sistem tidak jadi kotak hitam.
+- **Confidence score** (softmax) menunjukkan seberapa yakin model, bukan vonis pasti. Softmax cenderung terlalu percaya diri, jadi perlu kalibrasi (misal temperature scaling) sebelum ditampilkan.
+- **Grad-CAM** menampilkan heatmap area foto yang paling memengaruhi prediksi — supaya sistem tidak jadi kotak hitam. Heatmap yang menyorot latar belakang atau tepi foto (bukan lesi) adalah tanda model belajar jalan pintas.
 
 ## Batasan yang diakui terbuka
 
