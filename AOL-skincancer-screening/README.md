@@ -4,6 +4,8 @@
 
 Dikembangkan untuk PKM-KC 2025 (SDG 3 — Kesehatan dan Kesejahteraan).
 
+Ringkasan produk lengkap: **[docs/prd.md](docs/prd.md)**.
+
 ---
 
 ## Masalah
@@ -66,6 +68,8 @@ Detail lengkap: **[docs/architecture.md](docs/architecture.md)**.
 │   ├── api/             NestJS API gateway
 │   └── ml-service/      Python — preprocessing, model, inference (bukan bagian npm workspace)
 ├── docs/
+│   ├── prd.md            Ringkasan produk, fitur, risiko & mitigasi
+│   ├── methodology.md    Prinsip kerja tim & kolaborasi
 │   ├── installation.md  Panduan setup lengkap
 │   ├── architecture.md  Alur data & keputusan desain
 │   ├── training.md      Training EfficientNet-B2 di Kaggle, output, pembagian data
@@ -104,7 +108,7 @@ Model dilatih dari **HAM10000** (Tschandl, P., Rosendahl, C. dan Kittler, H. 201
 
 ## Roadmap
 
-Rencana eksekusi teknis dan jadwal formal PKM-KC: **[docs/roadmap.md](docs/roadmap.md)**.
+Rencana eksekusi teknis dan jadwal formal PKM-KC: **[docs/roadmap.md](docs/roadmap.md)**. Prinsip kerja tim (co-pilot area, code review lintas peran, dst): **[docs/methodology.md](docs/methodology.md)**.
 
 ## Tim
 
