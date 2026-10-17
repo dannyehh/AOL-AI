@@ -14,7 +14,7 @@ Keterbatasan akses ke dermatolog, terutama di luar kota besar, membuat deteksi d
 
 Pengguna mengunggah foto lesi kulit dari kamera HP. Sistem:
 1. Memvalidasi kualitas foto (blur, pencahayaan, rambut menutupi lesi)
-2. Praproses citra (hair removal opsional, resize, normalisasi) berbasis OpenCV
+2. Praproses citra (hair removal opsional lewat env `HAIR_REMOVAL`, resize 260×260, normalisasi) berbasis OpenCV
 3. Mengklasifikasikan ke salah satu dari 7 kategori lesi kulit (dataset HAM10000) dengan EfficientNet (transfer learning)
 4. Menampilkan confidence score dan heatmap Grad-CAM (area citra yang paling memengaruhi prediksi)
 5. Memberi ringkasan naratif dan rekomendasi tindak lanjut (template-based, bukan LLM API)
@@ -34,8 +34,8 @@ Rasional lengkap di balik tiap keputusan desain: **[docs/domain-knowledge.md](do
 |---|---|---|
 | Frontend | React, TypeScript, Vite | Iterasi cepat, konsisten dengan tooling tim |
 | API gateway | NestJS, TypeScript | Autentikasi & routing ke ML service |
-| ML service | Python — PyTorch (+ timm), OpenCV, Grad-CAM, FastAPI | Preprocessing citra, klasifikasi, explainability |
-| Model | EfficientNet-B0 (transfer learning dari ImageNet, bobot `.pth`), di-fine-tune offline di Google Colab dari HAM10000 | Akurat untuk citra, ringan (~5 juta parameter), inference cukup di CPU; training butuh GPU (Colab gratis cukup) |
+| ML service | Python — PyTorch (torchvision), OpenCV, Grad-CAM, FastAPI | Preprocessing citra, klasifikasi, explainability |
+| Model | EfficientNet-B2 (transfer learning dari ImageNet, bobot `.pth`, input 260×260), di-fine-tune offline di Kaggle/Colab dari HAM10000 | Akurat untuk citra, ringan (~7,7 juta parameter), inference cukup di CPU; training butuh GPU (tier gratis cukup) |
 
 ## Arsitektur
 
@@ -68,6 +68,7 @@ Detail lengkap: **[docs/architecture.md](docs/architecture.md)**.
 ├── docs/
 │   ├── installation.md  Panduan setup lengkap
 │   ├── architecture.md  Alur data & keputusan desain
+│   ├── training.md      Training EfficientNet-B2 di Kaggle, output, pembagian data
 │   ├── roadmap.md        Rencana eksekusi & jadwal formal PKM-KC
 │   └── domain-knowledge.md  7 kelas HAM10000, ABCD rule (konteks klinis), keterbatasan
 ├── .env.example
@@ -93,7 +94,7 @@ Panduan setup lengkap (termasuk ml-service Python): **[docs/installation.md](doc
 
 ## Data
 
-Model dilatih dari **HAM10000** (Tschandl, P., Rosendahl, C. dan Kittler, H. 2018), diakses via Kaggle untuk eksperimen, disitasi dari sumber akademik (Harvard Dataverse) di laporan.
+Model dilatih dari **HAM10000** (Tschandl, P., Rosendahl, C. dan Kittler, H. 2018), diakses via Kaggle untuk eksperimen, disitasi dari sumber akademik (Harvard Dataverse) di laporan. Dataset tidak punya pembagian train/test resmi: seluruh 10.015 gambar berlabel, jadi pembagian train/val/test (80/10/10, per `lesion_id`) dibuat sendiri. Detail dan alur training di Kaggle: **[docs/training.md](docs/training.md)**. Notebook training ada di `EDA/eda_ham10000_fixed.ipynb` (root repo).
 
 ## Batasan — dinyatakan terbuka
 

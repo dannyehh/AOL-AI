@@ -8,7 +8,7 @@ Lihat `README.md` untuk gambaran umum, `docs/architecture.md` untuk detail alur 
 
 - `apps/web` — React + TypeScript + Vite
 - `apps/api` — NestJS + TypeScript (gateway: auth, routing, validasi request)
-- `apps/ml-service` — Python (PyTorch + timm untuk klasifikasi EfficientNet-B0 hasil fine-tuning, OpenCV untuk preprocessing citra, Grad-CAM untuk explainability, FastAPI untuk serving)
+- `apps/ml-service` — Python (PyTorch + torchvision untuk klasifikasi EfficientNet-B2 hasil fine-tuning (input 260×260, 7 kelas, urutan kelas abjad: akiec, bcc, bkl, df, mel, nv, vasc), OpenCV untuk preprocessing citra, Grad-CAM untuk explainability, FastAPI untuk serving)
 
 `apps/web` dan `apps/api` ada di npm workspace (root `package.json`). `apps/ml-service` **bukan** bagian npm workspace — dikelola terpisah dengan `venv` + `requirements.txt`.
 
@@ -18,6 +18,14 @@ Lihat `README.md` untuk gambaran umum, `docs/architecture.md` untuk detail alur 
 - **Jangan commit bobot model (`.pth`, `.pt`, `.onnx`) atau dataset mentah** ke git — sudah di-`.gitignore`, jangan di-override.
 - **Jangan ubah framing produk** jadi "mendiagnosis" — selalu "membantu skrining awal, tetap harus dikonfirmasi dokter". Ini keputusan etis sekaligus mengurangi klaim medis yang berat dipertanggungjawabkan.
 - **Model klasifikasi 7 kelas** (mengikuti label `dx` HAM10000: `mel`, `bcc`, `akiec`, `bkl`, `nv`, `df`, `vasc`) — jangan disederhanakan diam-diam jadi biner tanpa didiskusikan, itu mengurangi nilai keaslian proposal.
+
+## Keputusan model yang sudah disepakati
+
+- **Model: EfficientNet-B2 murni** (CNN, transfer learning). Jangan ganti arsitektur atau kembali ke pendekatan fitur ABCD + Random Forest + SHAP tanpa diskusi dulu; itu berarti mengubah explainability dan klaim keaslian di proposal.
+- **Training di Kaggle (GPU)** dengan notebook resmi `EDA/eda_ham10000_fixed.ipynb`. Detail di `docs/training.md`.
+- **Pembagian data**: HAM10000 tidak punya split resmi, dibuat sendiri 80/10/10 per `lesion_id`. Set test dibuka sekali di akhir.
+- **Hair removal opsional** (`apps/ml-service/preprocessing.py`, env `HAIR_REMOVAL`), diputuskan lewat perbandingan di set val dan harus sama di training dan serving.
+- **Pembagian kerja**: kontrak API dibuat dulu; lalu FE (dummy), ML lead (training), dan serving `ml-service` jalan paralel; terakhir logic backend `apps/api`; satu orang lagi mengevaluasi seluruhnya. Detail di `docs/roadmap.md`.
 
 ## Konvensi kode
 

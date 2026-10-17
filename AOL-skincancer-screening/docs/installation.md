@@ -43,7 +43,6 @@ cd ../..
 ```
 torch
 torchvision
-timm
 opencv-python
 scikit-learn
 pandas
@@ -93,7 +92,7 @@ Untuk ml-service, jalankan test Python dengan `pytest` dari dalam `apps/ml-servi
 
 ## Model terlatih
 
-Bobot model EfficientNet (`.pth`) **tidak** disimpan di git (lihat `.gitignore`). Hasil fine-tuning dari Google Colab (GPU) harus diunduh manual dan ditaruh di path yang sesuai `MODEL_PATH` pada `.env` (default: `apps/ml-service/model/efficientnet_b0_skin.pth`). Inference berjalan di CPU, tidak butuh GPU lokal. Pakai versi `torch`/`timm` yang sama dengan saat training. Kalau file belum ada, ml-service tidak akan bisa jalan — training pipeline ada terpisah, lihat `docs/domain-knowledge.md` untuk konteks datasetnya.
+Bobot model EfficientNet (`.pth`) **tidak** disimpan di git (lihat `.gitignore`). Hasil fine-tuning dari Kaggle/Colab (GPU) harus diunduh manual dan ditaruh di path yang sesuai `MODEL_PATH` pada `.env` (default: `apps/ml-service/model/best_efficientnet_b2.pth`). Inference berjalan di CPU, tidak butuh GPU lokal. Arsitektur saat dimuat harus sama dengan saat training: `torchvision.models.efficientnet_b2` dengan head `Dropout(0.3) + Linear(1408, 7)`, input 260×260, normalisasi ImageNet. Muat dengan `torch.load(path, map_location="cpu", weights_only=True)`. Kalau file belum ada, ml-service tidak akan bisa jalan — training pipeline ada terpisah, lihat `docs/domain-knowledge.md` untuk konteks datasetnya.
 
 ## Troubleshooting umum
 

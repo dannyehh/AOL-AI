@@ -11,7 +11,7 @@ Pengembangan teknis inti dikompres jadi **1 bulan, alur sekuensial** — seluruh
 Seluruh tim, bukan cuma ML/backend lead.
 
 - Eksplorasi dataset HAM10000 bersama
-- Menyepakati konfigurasi model (EfficientNet-B0, resolusi input, augmentasi, strategi class imbalance)
+- Menyepakati konfigurasi model (EfficientNet-B2, resolusi input 260, augmentasi, strategi class imbalance)
 - Menulis kontrak API (lihat `docs/architecture.md`) sebelum kerja dipisah
 - Menyepakati wireframe UI bersama
 
@@ -21,7 +21,7 @@ Seluruh tim, bukan cuma ML/backend lead.
 
 Checkpoint harian ~15 menit menggantikan sync mingguan.
 
-- ML lead: pipeline data gambar + fine-tuning EfficientNet-B0 (Colab GPU) + model awal
+- ML lead: pipeline data gambar + fine-tuning EfficientNet-B2 (Kaggle/Colab GPU) + model awal
 - Backend lead: implementasi endpoint sesuai kontrak Minggu 1
 - Frontend lead: bangun UI sesuai wireframe, connect ke dummy endpoint dulu
 
@@ -53,6 +53,23 @@ Bukan pengembangan inti lagi — kewajiban administratif dengan jadwal tetap dar
 - Revisi berdasarkan masukan penilai
 - Unggahan media sosial wajib (tanggal ditentukan Belmawa)
 - Laporan akhir + video prototipe
+
+## Alur kerja teknis (disepakati)
+
+Urutan dalam fase pengembangan:
+
+1. **Kontrak API dulu**: satu orang menetapkan struktur API (format request/response).
+2. **Paralel setelah kontrak beku**: FE membangun UI dengan respons dummy, ML lead melatih model di Kaggle, dan peran serving membangun `apps/ml-service` (dengan model dummy dulu).
+3. **Backend**: logic `apps/api` dijalankan setelah FE dan ml-service siap, lalu integrasi.
+4. **Evaluasi**: satu orang lain mengevaluasi seluruhnya (recall melanoma, confusion matrix, uji end-to-end, foto HP).
+
+| Peran | Folder / tugas |
+|---|---|
+| 1. Kontrak lalu backend | `apps/api`: kontrak API, lalu logic NestJS |
+| 2. Frontend | `apps/web`: UI dengan respons dummy dulu |
+| 3. ML lead | Training EfficientNet-B2 di Kaggle (`docs/training.md`) |
+| 4. Serving model *(usulan, belum dikonfirmasi tim)* | `apps/ml-service`: FastAPI `/predict`, muat `.pth`, praproses, Grad-CAM |
+| 5. Evaluator | Evaluasi model dan uji end-to-end lintas peran |
 
 ## Pembagian tugas 5 orang
 
