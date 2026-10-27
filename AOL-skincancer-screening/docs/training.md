@@ -46,6 +46,22 @@ Semua file ini **tidak** masuk git. Bagikan lewat Drive atau Kaggle Dataset.
 - [ ] Epoch cukup (sekitar 15–30) dengan early stopping.
 - [ ] Sanity check: latih pada satu batch kecil, loss harus turun mendekati 0.
 
+## Metrik yang dilaporkan
+
+Pada set test (dibuka sekali di akhir): akurasi keseluruhan (dipakai rubrik AoL "85% akurat"), balanced accuracy, macro-F1, recall `mel`, dan confusion matrix. Angka di laporan harus berasal dari log run yang tersimpan, bukan dari ingatan atau perkiraan.
+
+## Eksperimen pembanding (LO 5: various learning algorithms)
+
+Supaya pilihan EfficientNet-B2 punya bukti, bukan hanya alasan, rencana membandingkan pada set **val**:
+
+| Eksperimen | Tujuan |
+|---|---|
+| Baseline sederhana (mis. logistic regression atau Random Forest pada fitur sederhana) | Menunjukkan seberapa jauh CNN lebih baik dari pendekatan klasik |
+| EfficientNet-B0 vs B2 | Trade-off ukuran model vs performa |
+| B2 dengan vs tanpa hair removal | Memutuskan pemakaian hair removal (lihat bawah) |
+
+Pilihan baseline dan jumlah eksperimen diputuskan tim sesuai waktu. Hasilnya menjadi satu tabel perbandingan di laporan.
+
 ## Perbandingan hair removal
 
 Hair removal ada di `apps/ml-service/preprocessing.py`, dinyalakan dengan env `HAIR_REMOVAL=1` (default mati). Karena CNN bisa belajar mengabaikan rambut sendiri, pemakaiannya diputuskan dengan percobaan:

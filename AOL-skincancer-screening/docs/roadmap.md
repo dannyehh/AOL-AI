@@ -1,6 +1,17 @@
 # Roadmap
 
-> **Catatan:** jadwal resmi di proposal (Lampiran 1 panduan PKM-KC) tetap wajib ditulis 3–4 bulan sesuai ketentuan. Roadmap ini adalah rencana eksekusi teknis internal tim, bukan pengganti jadwal resmi di dokumen proposal.
+> **Catatan:** tenggat utama adalah **presentasi AoL di minggu terakhir kuliah** (tanggal belum dipastikan, tanyakan ke dosen). Bagian PKM-KC (jadwal resmi 3–4 bulan, PKP2, Belmawa) hanya berlaku kalau tim juga mengajukan PKM-KC sungguhan. Lihat `docs/assessment.md`.
+
+## Luaran AoL yang harus dikumpulkan
+
+| Luaran | Penanggung jawab | Catatan |
+|---|---|---|
+| Source code + instruction manual | Semua (manual: P1), dicek P5 | `docs/installation.md` diuji di komputer bersih |
+| Laporan format PKM (≥5 sitasi tepercaya) | Semua per bab, dikompilasi P5 | Latar belakang, definisi masalah, solusi, hasil, pembahasan, kesimpulan |
+| Form kontribusi per anggota | P5 | Disetujui semua anggota; bukti dari riwayat git |
+| AI Use Declaration Form | P5 | Diisi dari `docs/ai-use-log.md` |
+| Video demo | P2 | Rekam dari aplikasi yang sudah berjalan end-to-end |
+| Presentasi live | Semua | Masalah → teknik AI → hasil → etika dan batasan |
 
 ## Ringkasan alur
 
@@ -40,12 +51,13 @@ Setiap anggota **wajib** mencoba alur end-to-end sendiri minimal sekali.
 ## Minggu 4 — Finalisasi & evaluasi
 
 - Perbaikan bug dari testing Minggu 3
-- Evaluasi akhir model (accuracy, precision, recall, F1)
-- Dokumentasi teknis lengkap
+- Evaluasi akhir model pada set test: akurasi, balanced accuracy, macro-F1, recall `mel`, confusion matrix
+- Tabel eksperimen pembanding (LO 5) dan bagian etika (LO 6) masuk laporan
+- Dokumentasi teknis lengkap, instruction manual diuji orang lain
 
 **Output:** prototipe siap demo.
 
-## Bulan 2–4 (formal) — PKP2 & pelaporan
+## Bulan 2–4 (formal) — PKP2 & pelaporan *(hanya kalau diajukan ke PKM-KC)*
 
 Bukan pengembangan inti lagi — kewajiban administratif dengan jadwal tetap dari Belmawa:
 
@@ -63,22 +75,25 @@ Urutan dalam fase pengembangan:
 3. **Backend**: logic `apps/api` dijalankan setelah FE dan ml-service siap, lalu integrasi.
 4. **Evaluasi**: satu orang lain mengevaluasi seluruhnya (recall melanoma, confusion matrix, uji end-to-end, foto HP).
 
-| Peran | Folder / tugas |
-|---|---|
-| 1. Kontrak lalu backend | `apps/api`: kontrak API, lalu logic NestJS |
-| 2. Frontend | `apps/web`: UI dengan respons dummy dulu |
-| 3. ML lead | Training EfficientNet-B2 di Kaggle (`docs/training.md`) |
-| 4. Serving model *(usulan, belum dikonfirmasi tim)* | `apps/ml-service`: FastAPI `/predict`, muat `.pth`, praproses, Grad-CAM |
-| 5. Evaluator | Evaluasi model dan uji end-to-end lintas peran |
+Pembagian di bawah adalah usulan; isi nama tiap orang setelah tim sepakat.
 
-## Pembagian tugas 5 orang
+| Orang | Peran teknis | Folder | Tugas teknis | Luaran AoL | Co-pilot (area sekunder) |
+|---|---|---|---|---|---|
+| P1 | Kontrak API + backend | `apps/api` | Tulis kontrak `/predict` (termasuk format error) **paling awal**; NestJS: terima upload, validasi tipe/ukuran file, teruskan ke ml-service, rate limiting | Instruction manual (`README.md`, `docs/installation.md`) yang diuji dari nol | ml-service |
+| P2 | Frontend | `apps/web` | UI dengan respons dummy dulu: panduan foto, unggah, disclaimer + persetujuan, tampilan hasil (probabilitas, Grad-CAM, urgensi, narasi); lalu sambung ke API asli | Video demo | backend |
+| P3 | ML lead (training) | `EDA/` notebook | Training EfficientNet-B2 di Kaggle pada data asli, simpan `.pth` + `model_meta.json` + metrik; eksperimen pembanding LO 5 (baseline, B0 vs B2, hair removal) | Bab metode dan hasil eksperimen di laporan | serving |
+| P4 | ML serving | `apps/ml-service` | FastAPI `/predict`: muat `.pth` (model dummy dulu), praproses, validasi foto (buram/gelap/bukan lesi), Grad-CAM, narasi template + urgensi | Bab arsitektur sistem di laporan | training |
+| P5 | Evaluator + koordinator laporan | lintas folder | Evaluasi akhir pada set test (dibuka sekali), confusion matrix, uji foto HP, uji end-to-end, uji instalasi dari nol | Latar belakang, definisi masalah, etika (LO 6), sitasi, kompilasi laporan; form kontribusi; AI Use Declaration (dari `docs/ai-use-log.md`); slide presentasi | frontend |
 
-| Peran | Minggu 1 | Minggu 2 | Minggu 3 | Minggu 4 |
-|---|---|---|---|---|
-| Ketua | Kontrak API bareng, draf proposal | Pantau checkpoint, laporan kemajuan | Koordinasi testing lintas peran | Materi PKP2, evaluasi akhir |
-| ML/data lead | Eksplorasi dataset, konfigurasi model | Pipeline gambar + fine-tuning awal | Testing end-to-end, Grad-CAM | Evaluasi model, dokumentasi |
-| Backend lead | Kontrak API, setup skeleton | Endpoint nyata | Integrasi penuh, bugfix | Stabilisasi final |
-| Frontend lead | Wireframe bareng tim | UI + dummy data | Connect API asli, uji end-to-end | Polish UI |
-| Dokumentasi & QA | Draf BAB 1–2 | Update logbook harian | Uji coba foto real | Video prototipe, laporan akhir |
+Presentasi live dibawakan semua orang, masing-masing menjelaskan bagiannya. Setiap orang menulis sendiri bagian laporannya; P5 menyatukan dan merapikan.
 
-**Catatan:** setiap orang wajib punya 1 area sekunder di luar spesialisasinya (co-pilot), dan review kode lintas peran wajib sebelum merge.
+## Urutan per fase
+
+| Fase | P1 | P2 | P3 | P4 | P5 |
+|---|---|---|---|---|---|
+| 1. Fondasi | Kontrak API final | Wireframe UI | Cek data asli + run training awal | Kerangka FastAPI | Kerangka laporan, kumpulkan sitasi |
+| 2. Bangun paralel | Endpoint NestJS | UI dengan dummy | Training penuh + eksperimen pembanding | `/predict` dengan model dummy, Grad-CAM | Bab latar belakang + etika, rencana uji |
+| 3. Integrasi | Sambung web ↔ api ↔ ml-service | Sambung ke API asli | Serahkan `.pth` final + metadata | Pasang model final | Uji end-to-end + foto HP |
+| 4. Finalisasi | Uji instalasi dari nol | Rekam video demo | Tulis bab hasil | Tulis bab arsitektur | Evaluasi set test, kompilasi laporan, form kontribusi, deklarasi AI, slide |
+
+**Catatan:** setiap orang wajib punya 1 area sekunder (kolom co-pilot), review kode lintas peran wajib sebelum merge, dan bantuan AI dicatat di `docs/ai-use-log.md`.

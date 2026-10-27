@@ -6,7 +6,9 @@ Konteks project ini untuk Claude Code. Baca dulu sebelum mulai kerja — ini men
 
 Alat bantu skrining awal risiko kanker kulit dari foto, untuk PKM-KC 2025 (SDG 3). **Bukan** alat diagnosis — bukan produk medis siap pakai. Prototipe akademik mahasiswa, tim 5 orang, jendela eksekusi teknis inti ~1 bulan (roadmap sekuensial per minggu), sisa waktu formal 3–4 bulan dipakai untuk PKP2, revisi, dan pelaporan sesuai panduan PKM-KC.
 
-Repo ini **bukan deliverable resmi ke PKM** — yang dinilai adalah proposal PDF dan presentasi ke dosen pendamping (bukan lomba dengan juri yang clone repo). Jadi jangan over-invest waktu ke polesan repo di luar kebutuhan tim sendiri.
+**Konteks penilaian:** project ini dinilai sebagai AoL mata kuliah Artificial Intelligence (COMP6892051). Luaran yang dinilai: source code + instruction manual, laporan berformat PKM (minimal 5 sitasi tepercaya), form kontribusi, presentasi live, dan video demo. **Repo ini termasuk yang dinilai**, jadi README dan `docs/installation.md` harus bisa diikuti orang lain dari nol. Bagian PKM-KC (PKP2, jadwal Belmawa, RAB) hanya berlaku kalau tim juga mengajukan PKM-KC sungguhan; ini belum dipastikan. Pemetaan lengkap ketentuan AoL ke rencana: `docs/assessment.md`.
+
+**Aturan AI generatif (berlaku juga untuk Claude):** AI maksimal 50% dari proses pengerjaan dan tidak boleh menggantikan analisis masalah, formulasi masalah AI, desain solusi, keputusan implementasi, evaluasi, dan pemikiran kritis tim. Jadi tawarkan opsi dan penjelasan, biarkan tim yang memutuskan. Jangan pernah mengarang data, hasil eksperimen, angka metrik, referensi, atau sitasi; angka dari ingatan harus ditandai "perlu diverifikasi". Bantuan AI yang berarti dicatat di `docs/ai-use-log.md`.
 
 ## Stack — dan alasan tiap pilihan
 

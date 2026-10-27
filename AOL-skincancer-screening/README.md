@@ -2,9 +2,9 @@
 
 **Alat bantu skrining awal risiko kanker kulit dari foto — bukan pengganti diagnosis dokter.**
 
-Dikembangkan untuk PKM-KC 2025 (SDG 3 — Kesehatan dan Kesejahteraan).
+Dikembangkan untuk AoL mata kuliah Artificial Intelligence (COMP6892051), dengan laporan berformat PKM (SDG 3 — Kesehatan dan Kesejahteraan).
 
-Ringkasan produk lengkap: **[docs/prd.md](docs/prd.md)**.
+Ringkasan produk lengkap: **[docs/prd.md](docs/prd.md)**. Pemetaan ketentuan penilaian: **[docs/assessment.md](docs/assessment.md)**.
 
 ---
 
@@ -73,6 +73,8 @@ Detail lengkap: **[docs/architecture.md](docs/architecture.md)**.
 │   ├── installation.md  Panduan setup lengkap
 │   ├── architecture.md  Alur data & keputusan desain
 │   ├── training.md      Training EfficientNet-B2 di Kaggle, output, pembagian data
+│   ├── assessment.md    Pemetaan ketentuan penilaian AoL ke rencana
+│   ├── ai-use-log.md    Catatan penggunaan AI generatif (untuk AI Use Declaration Form)
 │   ├── roadmap.md        Rencana eksekusi & jadwal formal PKM-KC
 │   └── domain-knowledge.md  7 kelas HAM10000, ABCD rule (konteks klinis), keterbatasan
 ├── .env.example

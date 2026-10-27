@@ -35,6 +35,9 @@ Bukan ditumpuk di akhir masa pelaksanaan — sesuai kewajiban unggah logbook rut
 **9. Keputusan teknis didokumentasikan, bukan cuma di kepala satu orang**
 Keputusan seperti "kenapa pakai EfficientNet-B2 bukan Random Forest dengan fitur ABCD" dicatat di `CLAUDE.md` / dokumen ini, supaya siapapun di tim (termasuk anggota baru atau dosen pendamping yang nanya) bisa cari jawabannya tanpa harus nanya orang yang sama berulang-ulang.
 
+**10. Penggunaan AI generatif dicatat dan dibatasi**
+Sesuai formulir AoL: AI maksimal 50% dari proses pengerjaan dan tidak menggantikan analisis masalah, desain solusi, keputusan implementasi, dan evaluasi tim. Setiap bantuan AI yang berarti dicatat di `docs/ai-use-log.md` saat itu juga, supaya AI Use Declaration Form bisa diisi jujur. Keluaran AI (kode, teks, angka) selalu direview dan diverifikasi sebelum dipakai.
+
 ## Kalau ada anggota yang kurang kuat di satu area
 
 Peran-peran teknis (ML/data lead, backend lead) bisa saling bantu di sprint yang berat (misal integrasi Minggu 3), sementara ketua tetap fokus koordinasi supaya progres tidak macet menunggu satu orang. Ini bukan tanda kegagalan pembagian tugas — kompresi timeline ke 1 bulan memang butuh fleksibilitas ini.
