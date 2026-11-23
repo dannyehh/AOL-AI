@@ -16,7 +16,7 @@ Alat bantu skrining awal risiko kanker kulit dari foto, untuk PKM-KC 2025 (SDG 3
 |---|---|---|
 | `apps/web` | React, TypeScript, Vite | Iterasi cepat, tipe data ketat sejak awal |
 | `apps/api` | NestJS, TypeScript | Gateway: validasi request, routing, rate limiting, endpoint `/chat` ke OpenRouter + pengamannya (API key hanya di sini). Bahasa sama dengan frontend |
-| `apps/ml-service` | Python — PyTorch + torchvision, XGBoost, scikit-learn, OpenCV, FastAPI | Ekosistem olah gambar & ML paling matang di Python, bukan soal selera |
+| `apps/ml-service` | Python — PyTorch + timm, XGBoost, scikit-learn, OpenCV, FastAPI | Ekosistem olah gambar & ML paling matang di Python, bukan soal selera |
 
 `apps/web` dan `apps/api` di npm workspace (root `package.json`). `apps/ml-service` **bukan** bagian npm workspace — `venv` + `requirements.txt` sendiri, komunikasi ke `apps/api` murni lewat HTTP (Python gak bisa diimpor ke TypeScript).
 
@@ -24,18 +24,18 @@ Alat bantu skrining awal risiko kanker kulit dari foto, untuk PKM-KC 2025 (SDG 3
 
 **Sumber rancangan pipeline: `notebook/Rancangan_Pipeline_Skrining_Kanker_Kulit.pdf`**, diringkas di `docs/architecture.md`. Alurnya: gerbang kualitas foto → **EfficientNet-B2** (foto) + **XGBoost metadata** (umur, jenis kelamin, lokasi lesi; 5 fold) → **orchestrator Logistic Regression** → **kalibrasi** (temperature scaling) → **aturan triase if/else** → JSON hasil → **chatbot LLM** (OpenRouter) yang hanya menjelaskan. Orchestrator hanya dipakai kalau terbukti mengalahkan "EfficientNet saja" dan "rata-rata berbobot". Ambang triase dipilih dari data (OOF/val), bukan ditebak.
 
-**Model utama: EfficientNet-B2 (CNN, transfer learning dari ImageNet, torchvision)** — di-fine-tune pada HAM10000 untuk 7 kelas. Bukan Random Forest dengan fitur ABCD. Alasan pemilihan:
+**Model utama: EfficientNet-B2 (CNN, transfer learning dari ImageNet, timm)** — di-fine-tune pada HAM10000 untuk 7 kelas. Bukan Random Forest dengan fitur ABCD. Alasan pemilihan:
 
 1. **Belajar langsung dari piksel** — tidak perlu merancang dan mengekstrak fitur (asimetri, border, warna, diameter) secara manual, dan tidak butuh segmentasi lesi yang rapuh pada foto HP.
 2. **Transfer learning cocok untuk dataset sedang** — ~10.000 gambar cukup untuk fine-tuning bobot pretrained, tapi kurang untuk melatih CNN dari nol.
-3. **Ringan untuk inference** — ~7,7 juta parameter, file ~31 MB, jalan di CPU. GPU hanya dibutuhkan saat training.
+3. **Ringan untuk inference** — ~7,7 juta parameter, file ~31 MB per fold (5 fold), jalan di CPU. GPU hanya dibutuhkan saat training.
 4. **Explainability** — Grad-CAM pernah direncanakan, tapi tidak ada di skema JSON PDF. Statusnya belum diputuskan (lihat `docs/architecture.md`, keputusan terbuka).
 
-Konfigurasi yang dipakai: input 240×320 (tinggi×lebar, resize tanpa crop), normalisasi ImageNet, head `Dropout(0.3) + Linear(1408, 7)`, urutan kelas abjad (`akiec, bcc, bkl, df, mel, nv, vasc`), `CrossEntropyLoss` dengan class weights (pangkat 0,5) dan label smoothing, checkpoint dipilih berdasarkan macro-F1 validasi (bukan akurasi), tanpa TTA. Checkpoint `best_effnet.pth` berisi `state_dict` + metadata. Arsitektur, ukuran input, normalisasi, dan urutan kelas saat inference **harus identik** dengan saat training.
+Konfigurasi yang dipakai (v3, `notebook/maksimalin-effnett-aol-ai-v3.ipynb`): `timm.create_model('efficientnet_b2', num_classes=7)`, dropout 0,3, input 288×384 (tinggi×lebar, resize bicubic tanpa crop), normalisasi ImageNet, urutan kelas abjad (`akiec, bcc, bkl, df, mel, nv, vasc`), `CrossEntropyLoss` dengan class weights (pangkat 0,75) tanpa label smoothing, EMA, tanpa TTA. Dilatih 5 kali (5 fold, 20 epoch per fold); bobot yang disimpan adalah EMA di epoch terakhir, karena fold yang disembunyikan dipakai untuk OOF, bukan untuk memilih checkpoint. Tiap `effnet_fold{0..4}.pth` berisi `model_state_dict` + metadata. Saat inference: rata-rata logit 5 fold, lalu dikalibrasi. Arsitektur, ukuran input, normalisasi, dan urutan kelas saat inference **harus identik** dengan saat training (detail di `inference_config.json`). Versi lama (v1, `best_effnet.pth`, 240×320, torchvision) tidak dipakai lagi.
 
-- **Training di Kaggle (GPU)**: notebook di folder `notebook/` — EfficientNet `maksimalin-effnett-aol-ai.ipynb`, XGBoost `xgboost-metadata-oof.ipynb`, orchestrator `orchestrator-optB-aol-ai.ipynb`. Detail di `docs/training.md`.
+- **Training di Kaggle (GPU)**: notebook di folder `notebook/` — EfficientNet 5 fold `maksimalin-effnett-aol-ai-v3.ipynb` (v1 `maksimalin-effnett-aol-ai.ipynb` disimpan sebagai riwayat), XGBoost `xgboost-metadata-oof.ipynb`. Notebook orchestrator sedang dibuat. Detail di `docs/training.md`.
 - **Pembagian data**: HAM10000 tidak punya split resmi, dibuat sendiri per `lesion_id`: 80/10/10, dan 5 fold untuk train+val di `folds.csv` (file bersama, semua model wajib memakainya). Set test dibuka sekali di akhir.
-- **Opsi B (sekarang)**: EfficientNet baru dilatih sekali, jadi orchestrator dan ambang dipelajari dari val (1009 gambar). Opsi A (EfficientNet 5-fold) lebih kuat kalau waktu cukup.
+- **Opsi A (sekarang)**: EfficientNet dan XGBoost sama-sama 5 fold dengan `folds.csv` yang sama, jadi orchestrator, kalibrasi, dan ambang triase dipelajari dari OOF 9.010 gambar. Opsi B (belajar dari val 1.009 gambar) tidak dipakai lagi.
 - **Hair removal opsional** (`apps/ml-service/preprocessing.py`, env `HAIR_REMOVAL`), diputuskan lewat perbandingan di set val dan harus sama di training dan serving.
 
 **Jangan ganti arsitektur model tanpa diskusi dulu.** Kembali ke fitur ABCD + Random Forest + SHAP berarti mengubah pendekatan explainability dan klaim keaslian di proposal, bukan cuma tukar satu baris kode.

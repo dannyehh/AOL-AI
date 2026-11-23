@@ -56,7 +56,7 @@ Prinsip utama:
 | No | Komponen | Detail | File |
 |---|---|---|---|
 | 0 | Gerbang foto | Sisi terpendek ≥ 224 px, blur (variansi Laplacian), terlalu gelap/terang. Deteksi "bukan kulit" opsional. Model 7 kelas tidak bisa bilang "ini bukan lesi", jadi gerbang ini wajib. | `preprocessing.py` (hair removal opsional, env `HAIR_REMOVAL`) |
-| 1 | EfficientNet-B2 | torchvision, input 240×320 (tinggi×lebar), resize langsung tanpa crop, normalisasi ImageNet, head `Dropout(0.3) + Linear(1408, 7)`, tanpa TTA. Checkpoint berisi `state_dict` + metadata (`class_names`, `img_hw`, `mean`, `std`). | `model/best_effnet.pth` |
+| 1 | EfficientNet-B2 | timm (`efficientnet_b2`, 7 kelas), input 288×384 (tinggi×lebar), resize bicubic tanpa crop, normalisasi ImageNet, tanpa TTA. 5 model fold: logit dirata-rata dulu, baru masuk orchestrator. Tiap checkpoint berisi `model_state_dict` (bobot EMA) + metadata. Cara preprocessing lengkap di `inference_config.json`. | `effnet_fold{0..4}.pth`, `inference_config.json` |
 | 2 | XGBoost metadata | Fitur `age` (NaN dibiarkan), `sex`, `localization`. Dilarang: `dx_type`, `lesion_id`, `image_id`. Prediksi = rata-rata 5 model fold. | `xgb_meta_fold{0..4}.json`, `metadata_features.json` |
 | 3 | Orchestrator | Input `log(p + 1e-6)` dari 7 kelas EfficientNet + 7 kelas XGBoost. Hanya dipakai kalau menang melawan "EfficientNet saja" dan "rata-rata berbobot"; varian terpilih tercatat di file. | `orchestrator.json` |
 | 4 | Kalibrasi | Temperature scaling, satu angka `T`. | `triage_config.json` |
@@ -64,7 +64,7 @@ Prinsip utama:
 
 Urutan kelas wajib sama di semua komponen: `akiec, bcc, bkl, df, mel, nv, vasc` (indeks 0–6). Kelompok ganas: `mel, bcc, akiec`.
 
-**Kondisi data sekarang (Opsi B, PDF 3.5):** EfficientNet baru dilatih sekali (80/10/10), jadi orchestrator, kalibrasi, dan ambang dipelajari dari data val (1009 gambar) lewat `notebook/orchestrator-optB-aol-ai.ipynb`. XGBoost sudah 5-fold (`notebook/xgboost-metadata-oof.ipynb`). Opsi A (EfficientNet 5-fold) lebih kuat kalau waktu cukup.
+**Kondisi data sekarang (Opsi A):** EfficientNet (`notebook/maksimalin-effnett-aol-ai-v3.ipynb`) dan XGBoost (`notebook/xgboost-metadata-oof.ipynb`) sama-sama 5 fold dengan `folds.csv` yang sama. Orchestrator, kalibrasi, dan ambang triase dipelajari dari OOF 9.010 gambar. Notebook orchestrator sedang dibuat. Opsi B (belajar dari val 1.009 gambar) tidak dipakai lagi.
 
 ## Aturan triase (PDF bagian 8)
 
@@ -126,7 +126,7 @@ Response (PDF 10.1):
 | `saran` | string | Teks template per status (bukan dari LLM) |
 | `alasan_tidak_valid` | string \| null | Hanya untuk `FOTO_TIDAK_VALID` (mis. `blur`) |
 | `disclaimer` | string | Teks tetap |
-| `versi_model` | string | Untuk pelacakan, mis. `effnet-b2-single_xgbmeta5f_optB-v1` |
+| `versi_model` | string | Untuk pelacakan, mis. `effnet-b2-5fold-v3_xgbmeta5f_lr` |
 
 Contoh:
 
@@ -143,7 +143,7 @@ Contoh:
   "saran": "Kemungkinan besar lesi jinak. Pantau perubahan ukuran, warna, dan bentuk (aturan ABCDE).",
   "alasan_tidak_valid": null,
   "disclaimer": "Alat bantu skrining, bukan diagnosis. Konsultasikan dengan dokter.",
-  "versi_model": "effnet-b2-single_xgbmeta5f_optB-v1"
+  "versi_model": "effnet-b2-5fold-v3_xgbmeta5f_lr"
 }
 ```
 
@@ -235,7 +235,7 @@ Pengaman di `apps/api`:
 
 | No | Keputusan | Status sekarang |
 |---|---|---|
-| 1 | 5-fold OOF atau Opsi B | XGBoost sudah 5-fold; EfficientNet masih Opsi B |
+| 1 | 5-fold OOF atau Opsi B | **5-fold OOF (Opsi A).** EfficientNet dan XGBoost sudah 5 fold |
 | 2 | Form metadata (umur, jenis kelamin, lokasi) di website | **Dipakai.** Semua isian boleh "Tidak tahu" (lihat Kontrak API) |
 | 3 | Target sensitivitas ganas | Mulai 95%, lihat persentase rujukan, lalu putuskan |
 | 4 | Gerbang foto valid | Aturan sederhana dulu |

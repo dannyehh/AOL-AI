@@ -42,7 +42,7 @@ cd ../..
 `requirements.txt` di `apps/ml-service` minimal berisi:
 ```
 torch
-torchvision
+timm
 opencv-python
 scikit-learn
 xgboost
@@ -93,7 +93,19 @@ Untuk ml-service, jalankan test Python dengan `pytest` dari dalam `apps/ml-servi
 
 ## Model terlatih
 
-Bobot model EfficientNet (`.pth`) **tidak** disimpan di git (lihat `.gitignore`). Hasil fine-tuning dari Kaggle/Colab (GPU) harus diunduh manual dan ditaruh di path yang sesuai `MODEL_PATH` pada `.env` (default: `apps/ml-service/model/best_effnet.pth`). Inference berjalan di CPU, tidak butuh GPU lokal. Arsitektur saat dimuat harus sama dengan saat training: `torchvision.models.efficientnet_b2` dengan head `Dropout(0.3) + Linear(1408, 7)`, input 240×320 (tinggi×lebar, resize tanpa crop), normalisasi ImageNet. File berisi paket `state_dict` + metadata: muat dengan `ckpt = torch.load(path, map_location="cpu", weights_only=True)` lalu `model.load_state_dict(ckpt["state_dict"])`. Selain itu ml-service butuh `xgb_meta_fold{0..4}.json`, `metadata_features.json`, `orchestrator.json`, dan `triage_config.json` di folder `MODEL_DIR`. Kalau file belum ada, ml-service tidak akan bisa jalan — training pipeline ada terpisah, lihat `docs/domain-knowledge.md` untuk konteks datasetnya.
+Bobot model (`.pth`) **tidak** disimpan di git (lihat `.gitignore`). Hasil training dari Kaggle (GPU) harus diunduh manual dan ditaruh di folder `MODEL_DIR` pada `.env` (default: `apps/ml-service/model/`). Inference berjalan di CPU, tidak butuh GPU lokal.
+
+Isi folder `MODEL_DIR`:
+
+| File | Asal |
+|---|---|
+| `effnet_fold0.pth` … `effnet_fold4.pth`, `inference_config.json` | Notebook EfficientNet v3 |
+| `xgb_meta_fold0.json` … `xgb_meta_fold4.json`, `metadata_features.json` | Notebook XGBoost metadata |
+| `orchestrator.json`, `triage_config.json` | Notebook orchestrator |
+
+Kalau file dari Kaggle tersimpan sebagai `.zip` padahal aslinya `.pth`, ganti saja ekstensinya; format `.pth` memang zip di dalamnya.
+
+Arsitektur saat dimuat harus sama dengan saat training: `timm.create_model("efficientnet_b2", pretrained=False, num_classes=7)`, input 288×384 (tinggi×lebar, resize bicubic tanpa crop), normalisasi ImageNet. Muat tiap fold dengan `ckpt = torch.load(path, map_location="cpu", weights_only=True)` lalu `model.load_state_dict(ckpt["model_state_dict"])`. Logit 5 fold dirata-rata sebelum masuk orchestrator. Kalau file belum lengkap, ml-service tidak akan bisa jalan. Training pipeline ada terpisah, lihat `docs/training.md`.
 
 ## Troubleshooting umum
 
@@ -102,4 +114,4 @@ Bobot model EfficientNet (`.pth`) **tidak** disimpan di git (lihat `.gitignore`)
 | `npm install` gagal di workspace | Pastikan Node.js versi 20+, cek dengan `node --version` |
 | `ModuleNotFoundError` di ml-service | venv belum diaktifkan sebelum `pip install`/menjalankan server |
 | API gateway gak bisa connect ke ml-service | Cek `ML_SERVICE_URL` di `.env` sesuai port ml-service yang aktif |
-| Model gak ketemu saat inference | Path `MODEL_PATH` di `.env` belum sesuai lokasi file `.pth` yang diunduh |
+| Model gak ketemu saat inference | `MODEL_DIR` di `.env` belum sesuai folder tempat file model diunduh, atau ada file yang kurang (lihat tabel "Model terlatih") |

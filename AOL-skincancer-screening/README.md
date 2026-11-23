@@ -36,8 +36,8 @@ Rasional lengkap di balik tiap keputusan desain: **[docs/domain-knowledge.md](do
 |---|---|---|
 | Frontend | React, TypeScript, Vite | Iterasi cepat, konsisten dengan tooling tim |
 | API gateway | NestJS, TypeScript | Auth, validasi, rate limit, endpoint chatbot ke OpenRouter (API key hanya di sini) |
-| ML service | Python — PyTorch (torchvision), XGBoost, scikit-learn, OpenCV, FastAPI | Gerbang foto, inferensi, orchestrator, kalibrasi, triase |
-| Model | EfficientNet-B2 (input 240×320) + XGBoost metadata (5 fold) + Logistic Regression, dilatih offline di Kaggle dari HAM10000 | Inference cukup di CPU; training butuh GPU (tier gratis cukup) |
+| ML service | Python — PyTorch (timm), XGBoost, scikit-learn, OpenCV, FastAPI | Gerbang foto, inferensi, orchestrator, kalibrasi, triase |
+| Model | EfficientNet-B2 (input 288×384, 5 fold) + XGBoost metadata (5 fold) + Logistic Regression, dilatih offline di Kaggle dari HAM10000 | Inference cukup di CPU; training butuh GPU (tier gratis cukup) |
 | Chatbot | LLM gratis via OpenRouter, dengan fallback template | Penjelasan dan konsultasi, tidak ikut memutuskan |
 
 ## Arsitektur
@@ -101,7 +101,7 @@ Panduan setup lengkap (termasuk ml-service Python): **[docs/installation.md](doc
 
 ## Data
 
-Model dilatih dari **HAM10000** (Tschandl, P., Rosendahl, C. dan Kittler, H. 2018), diakses via Kaggle untuk eksperimen, disitasi dari sumber akademik (Harvard Dataverse) di laporan. Dataset tidak punya pembagian train/test resmi: seluruh 10.015 gambar berlabel, jadi pembagian dibuat sendiri per `lesion_id` (train/val/test 80/10/10, dan 5 fold untuk train+val di `folds.csv`). Detail dan alur training di Kaggle: **[docs/training.md](docs/training.md)**. Notebook ada di folder `notebook/` (root repo): EfficientNet (`maksimalin-effnett-aol-ai.ipynb`), XGBoost metadata 5-fold (`xgboost-metadata-oof.ipynb`), dan orchestrator Opsi B (`orchestrator-optB-aol-ai.ipynb`).
+Model dilatih dari **HAM10000** (Tschandl, P., Rosendahl, C. dan Kittler, H. 2018), diakses via Kaggle untuk eksperimen, disitasi dari sumber akademik (Harvard Dataverse) di laporan. Dataset tidak punya pembagian train/test resmi: seluruh 10.015 gambar berlabel, jadi pembagian dibuat sendiri per `lesion_id` (train/val/test 80/10/10, dan 5 fold untuk train+val di `folds.csv`). Detail dan alur training di Kaggle: **[docs/training.md](docs/training.md)**. Notebook ada di folder `notebook/` (root repo): EfficientNet 5 fold (`maksimalin-effnett-aol-ai-v3.ipynb`) dan XGBoost metadata 5 fold (`xgboost-metadata-oof.ipynb`). Notebook orchestrator sedang dibuat.
 
 ## Batasan — dinyatakan terbuka
 
