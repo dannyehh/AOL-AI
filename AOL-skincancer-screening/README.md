@@ -14,19 +14,19 @@ Keterbatasan akses ke dermatolog, terutama di luar kota besar, membuat deteksi d
 
 ## Yang dilakukan aplikasi ini
 
-Pengguna mengunggah foto lesi kulit dari kamera HP. Sistem:
-1. Memvalidasi kualitas foto (blur, pencahayaan, rambut menutupi lesi)
-2. Praproses citra (hair removal opsional lewat env `HAIR_REMOVAL`, resize 260×260, normalisasi) berbasis OpenCV
-3. Mengklasifikasikan ke salah satu dari 7 kategori lesi kulit (dataset HAM10000) dengan EfficientNet (transfer learning)
-4. Menampilkan confidence score dan heatmap Grad-CAM (area citra yang paling memengaruhi prediksi)
-5. Memberi ringkasan naratif dan rekomendasi tindak lanjut (template-based, bukan LLM API)
+Pengguna mengunggah foto lesi kulit dari kamera HP (dan, kalau form metadata dipakai, umur, jenis kelamin, dan lokasi lesi). Sistem:
+1. Memeriksa kualitas foto (ukuran, blur, terlalu gelap/terang). Foto yang tidak layak ditolak dengan saran memotret ulang.
+2. Menebak 7 jenis lesi kulit (HAM10000) dengan dua model: **EfficientNet-B2** dari foto dan **XGBoost** dari metadata.
+3. Menggabungkan kedua tebakan dengan **orchestrator** (Logistic Regression), lalu mengkalibrasi probabilitasnya.
+4. Menentukan **status triase** dengan aturan if/else yang bisa diaudit: risiko tinggi, perlu pemeriksaan, tidak pasti, risiko rendah, atau foto tidak valid.
+5. Menyediakan **chatbot** (LLM via OpenRouter) untuk menjelaskan hasil dan menjawab pertanyaan lanjutan. LLM tidak ikut memutuskan status.
 
 ## Yang membedakan pendekatan ini
 
-- **Bukan biner ganas/jinak** — 7 kelas klinis (mengikuti label `dx` HAM10000), lebih informatif daripada sekadar "berisiko/tidak".
-- **Transparan soal keyakinan model** — confidence score ditampilkan apa adanya, bukan vonis pasti.
-- **Bisa dijelaskan, bukan kotak hitam** — Grad-CAM menunjukkan bagian foto yang paling memengaruhi prediksi (bukan pembuktian kausal, hanya alat bantu sanity check).
-- **Tidak bergantung API pihak ketiga berbayar** — seluruh inferensi (OpenCV + PyTorch/EfficientNet) berjalan lokal di CPU, tanpa biaya operasional berulang.
+- **Bukan biner ganas/jinak** — 7 kelas klinis (mengikuti label `dx` HAM10000), lalu diringkas jadi status yang jelas tindak lanjutnya.
+- **Keputusan bisa diaudit** — status ditentukan model kecil dan aturan dengan ambang yang dipilih dari data, bukan oleh LLM.
+- **Confidence yang jujur** — probabilitas dikalibrasi dan dibaca bersama risiko ganas serta selisih antar kelas, bukan sekadar angka tertinggi.
+- **Chatbot dengan pengaman** — gambar dan data pribadi tidak dikirim ke LLM, jawaban yang bertentangan dengan status diganti template, dan sistem tetap jalan dengan teks template kalau LLM gagal.
 
 Rasional lengkap di balik tiap keputusan desain: **[docs/domain-knowledge.md](docs/domain-knowledge.md)**.
 
@@ -35,29 +35,29 @@ Rasional lengkap di balik tiap keputusan desain: **[docs/domain-knowledge.md](do
 | Layer | Teknologi | Kenapa |
 |---|---|---|
 | Frontend | React, TypeScript, Vite | Iterasi cepat, konsisten dengan tooling tim |
-| API gateway | NestJS, TypeScript | Autentikasi & routing ke ML service |
-| ML service | Python — PyTorch (torchvision), OpenCV, Grad-CAM, FastAPI | Preprocessing citra, klasifikasi, explainability |
-| Model | EfficientNet-B2 (transfer learning dari ImageNet, bobot `.pth`, input 260×260), di-fine-tune offline di Kaggle/Colab dari HAM10000 | Akurat untuk citra, ringan (~7,7 juta parameter), inference cukup di CPU; training butuh GPU (tier gratis cukup) |
+| API gateway | NestJS, TypeScript | Auth, validasi, rate limit, endpoint chatbot ke OpenRouter (API key hanya di sini) |
+| ML service | Python — PyTorch (torchvision), XGBoost, scikit-learn, OpenCV, FastAPI | Gerbang foto, inferensi, orchestrator, kalibrasi, triase |
+| Model | EfficientNet-B2 (input 240×320) + XGBoost metadata (5 fold) + Logistic Regression, dilatih offline di Kaggle dari HAM10000 | Inference cukup di CPU; training butuh GPU (tier gratis cukup) |
+| Chatbot | LLM gratis via OpenRouter, dengan fallback template | Penjelasan dan konsultasi, tidak ikut memutuskan |
 
 ## Arsitektur
 
 ```
-┌──────────────────────┐        ┌──────────────────────┐        ┌──────────────────────┐
-│  apps/web  (React)   │  HTTP  │  apps/api  (NestJS)   │  HTTP  │  apps/ml-service      │
-│                       │ ─────► │                       │ ─────► │  (Python)             │
-│  • Upload foto        │ ◄───── │  • Auth & routing      │ ◄───── │  • Preprocessing       │
-│  • Tampilkan hasil     │        │  • Validasi request    │        │  • Klasifikasi CNN     │
-│  • Confidence & CAM    │        │                        │        │  • EfficientNet + CAM  │
-└──────────────────────┘        └──────────────────────┘        └──────────┬───────────┘
-                                                                              │ load
-                                                                              ▼
-                                                                   ┌──────────────────────┐
-                                                                   │  model.pth            │
-                                                                   │  (training offline)   │
-                                                                   └──────────────────────┘
+Website: upload foto (+ metadata)
+   ▼
+apps/api: auth, validasi
+   ▼
+apps/ml-service:
+  [0] gerbang foto ── tidak valid ──► FOTO_TIDAK_VALID
+  [1] EfficientNet-B2 ─┐
+  [2] XGBoost metadata ┴► [3] orchestrator (LR) ► [4] kalibrasi ► [5] aturan triase ► JSON hasil
+   ▼
+Website: tampilkan status + tombol "Tanya Chatbot"
+   ▼
+apps/api ► OpenRouter (JSON hasil + pertanyaan) ► pengaman ► jawaban
 ```
 
-Detail lengkap: **[docs/architecture.md](docs/architecture.md)**.
+Status sudah final sebelum LLM dipanggil. Detail lengkap, kontrak API, dan aturan triase: **[docs/architecture.md](docs/architecture.md)**. Sumber rancangan: `notebook/Rancangan_Pipeline_Skrining_Kanker_Kulit.pdf`.
 
 ## Struktur repo
 
@@ -75,6 +75,7 @@ Detail lengkap: **[docs/architecture.md](docs/architecture.md)**.
 │   ├── training.md      Training EfficientNet-B2 di Kaggle, output, pembagian data
 │   ├── assessment.md    Pemetaan ketentuan penilaian AoL ke rencana
 │   ├── ai-use-log.md    Catatan penggunaan AI generatif (untuk AI Use Declaration Form)
+│   ├── glosarium.md     Arti istilah model & metrik (AUC, logit, fold, OOF, T, ...)
 │   ├── roadmap.md        Rencana eksekusi & jadwal formal PKM-KC
 │   └── domain-knowledge.md  7 kelas HAM10000, ABCD rule (konteks klinis), keterbatasan
 ├── .env.example
@@ -100,7 +101,7 @@ Panduan setup lengkap (termasuk ml-service Python): **[docs/installation.md](doc
 
 ## Data
 
-Model dilatih dari **HAM10000** (Tschandl, P., Rosendahl, C. dan Kittler, H. 2018), diakses via Kaggle untuk eksperimen, disitasi dari sumber akademik (Harvard Dataverse) di laporan. Dataset tidak punya pembagian train/test resmi: seluruh 10.015 gambar berlabel, jadi pembagian train/val/test (80/10/10, per `lesion_id`) dibuat sendiri. Detail dan alur training di Kaggle: **[docs/training.md](docs/training.md)**. Notebook training ada di `EDA/eda_ham10000_fixed.ipynb` (root repo).
+Model dilatih dari **HAM10000** (Tschandl, P., Rosendahl, C. dan Kittler, H. 2018), diakses via Kaggle untuk eksperimen, disitasi dari sumber akademik (Harvard Dataverse) di laporan. Dataset tidak punya pembagian train/test resmi: seluruh 10.015 gambar berlabel, jadi pembagian dibuat sendiri per `lesion_id` (train/val/test 80/10/10, dan 5 fold untuk train+val di `folds.csv`). Detail dan alur training di Kaggle: **[docs/training.md](docs/training.md)**. Notebook ada di folder `notebook/` (root repo): EfficientNet (`maksimalin-effnett-aol-ai.ipynb`), XGBoost metadata 5-fold (`xgboost-metadata-oof.ipynb`), dan orchestrator Opsi B (`orchestrator-optB-aol-ai.ipynb`).
 
 ## Batasan — dinyatakan terbuka
 
