@@ -15,24 +15,27 @@ Alat bantu skrining awal risiko kanker kulit dari foto, untuk PKM-KC 2025 (SDG 3
 | Bagian | Teknologi | Kenapa |
 |---|---|---|
 | `apps/web` | React, TypeScript, Vite | Iterasi cepat, tipe data ketat sejak awal |
-| `apps/api` | NestJS, TypeScript | Gateway: validasi request, routing, rate limiting. Bahasa sama dengan frontend |
-| `apps/ml-service` | Python — PyTorch + torchvision, OpenCV, Grad-CAM, FastAPI | Ekosistem olah gambar & deep learning paling matang di Python, bukan soal selera |
+| `apps/api` | NestJS, TypeScript | Gateway: validasi request, routing, rate limiting, endpoint `/chat` ke OpenRouter + pengamannya (API key hanya di sini). Bahasa sama dengan frontend |
+| `apps/ml-service` | Python — PyTorch + torchvision, XGBoost, scikit-learn, OpenCV, FastAPI | Ekosistem olah gambar & ML paling matang di Python, bukan soal selera |
 
 `apps/web` dan `apps/api` di npm workspace (root `package.json`). `apps/ml-service` **bukan** bagian npm workspace — `venv` + `requirements.txt` sendiri, komunikasi ke `apps/api` murni lewat HTTP (Python gak bisa diimpor ke TypeScript).
 
 ## Model ML — detail (penting, sering ditanya penguji/dosen)
 
-**Model: EfficientNet-B2 (CNN, transfer learning dari ImageNet, torchvision)** — di-fine-tune pada HAM10000 untuk 7 kelas. Bukan Random Forest dengan fitur ABCD. Alasan pemilihan:
+**Sumber rancangan pipeline: `notebook/Rancangan_Pipeline_Skrining_Kanker_Kulit.pdf`**, diringkas di `docs/architecture.md`. Alurnya: gerbang kualitas foto → **EfficientNet-B2** (foto) + **XGBoost metadata** (umur, jenis kelamin, lokasi lesi; 5 fold) → **orchestrator Logistic Regression** → **kalibrasi** (temperature scaling) → **aturan triase if/else** → JSON hasil → **chatbot LLM** (OpenRouter) yang hanya menjelaskan. Orchestrator hanya dipakai kalau terbukti mengalahkan "EfficientNet saja" dan "rata-rata berbobot". Ambang triase dipilih dari data (OOF/val), bukan ditebak.
+
+**Model utama: EfficientNet-B2 (CNN, transfer learning dari ImageNet, torchvision)** — di-fine-tune pada HAM10000 untuk 7 kelas. Bukan Random Forest dengan fitur ABCD. Alasan pemilihan:
 
 1. **Belajar langsung dari piksel** — tidak perlu merancang dan mengekstrak fitur (asimetri, border, warna, diameter) secara manual, dan tidak butuh segmentasi lesi yang rapuh pada foto HP.
 2. **Transfer learning cocok untuk dataset sedang** — ~10.000 gambar cukup untuk fine-tuning bobot pretrained, tapi kurang untuk melatih CNN dari nol.
 3. **Ringan untuk inference** — ~7,7 juta parameter, file ~31 MB, jalan di CPU. GPU hanya dibutuhkan saat training.
-4. **Explainability lewat Grad-CAM** — heatmap area foto yang paling memengaruhi prediksi. Ini alat bantu sanity check (apakah model melihat lesi atau latar), bukan bukti bahwa prediksi benar.
+4. **Explainability** — Grad-CAM pernah direncanakan, tapi tidak ada di skema JSON PDF. Statusnya belum diputuskan (lihat `docs/architecture.md`, keputusan terbuka).
 
-Konfigurasi yang dipakai: input 260×260, normalisasi ImageNet, head `Dropout(0.3) + Linear(1408, 7)`, urutan kelas abjad (`akiec, bcc, bkl, df, mel, nv, vasc`), `CrossEntropyLoss` dengan class weights dari data train, checkpoint dipilih berdasarkan macro-F1 validasi (bukan akurasi). Arsitektur, ukuran input, normalisasi, dan urutan kelas saat inference **harus identik** dengan saat training.
+Konfigurasi yang dipakai: input 240×320 (tinggi×lebar, resize tanpa crop), normalisasi ImageNet, head `Dropout(0.3) + Linear(1408, 7)`, urutan kelas abjad (`akiec, bcc, bkl, df, mel, nv, vasc`), `CrossEntropyLoss` dengan class weights (pangkat 0,5) dan label smoothing, checkpoint dipilih berdasarkan macro-F1 validasi (bukan akurasi), tanpa TTA. Checkpoint `best_effnet.pth` berisi `state_dict` + metadata. Arsitektur, ukuran input, normalisasi, dan urutan kelas saat inference **harus identik** dengan saat training.
 
-- **Training di Kaggle (GPU)** dengan notebook resmi `EDA/eda_ham10000_fixed.ipynb`. Detail di `docs/training.md`.
-- **Pembagian data**: HAM10000 tidak punya split resmi, dibuat sendiri 80/10/10 per `lesion_id`. Set test dibuka sekali di akhir.
+- **Training di Kaggle (GPU)**: notebook di folder `notebook/` — EfficientNet `maksimalin-effnett-aol-ai.ipynb`, XGBoost `xgboost-metadata-oof.ipynb`, orchestrator `orchestrator-optB-aol-ai.ipynb`. Detail di `docs/training.md`.
+- **Pembagian data**: HAM10000 tidak punya split resmi, dibuat sendiri per `lesion_id`: 80/10/10, dan 5 fold untuk train+val di `folds.csv` (file bersama, semua model wajib memakainya). Set test dibuka sekali di akhir.
+- **Opsi B (sekarang)**: EfficientNet baru dilatih sekali, jadi orchestrator dan ambang dipelajari dari val (1009 gambar). Opsi A (EfficientNet 5-fold) lebih kuat kalau waktu cukup.
 - **Hair removal opsional** (`apps/ml-service/preprocessing.py`, env `HAIR_REMOVAL`), diputuskan lewat perbandingan di set val dan harus sama di training dan serving.
 
 **Jangan ganti arsitektur model tanpa diskusi dulu.** Kembali ke fitur ABCD + Random Forest + SHAP berarti mengubah pendekatan explainability dan klaim keaslian di proposal, bukan cuma tukar satu baris kode.
@@ -47,19 +50,18 @@ False negative (model bilang aman padahal `mel`) jauh lebih berbahaya daripada f
 
 ## Kontrak API (jangan diubah sepihak)
 
-Kontrak dibuat lebih dulu, sebelum FE, ML, dan serving bekerja paralel.
+Kontrak dibuat lebih dulu, sebelum FE, ML, dan serving bekerja paralel. Sumber kebenaran: **`docs/architecture.md` bagian Kontrak API** (mengikuti PDF bagian 10). Ringkasnya:
 
 ```
 POST /predict
-Request:  multipart/form-data { image: File }
-Response: {
-  "predicted_class": "mel" | "bcc" | "akiec" | "bkl" | "nv" | "df" | "vasc",
-  "confidence": 0.82,
-  "class_probabilities": { "mel": 0.82, "nv": 0.05, ... },
-  "gradcam_heatmap": "base64 PNG, overlay Grad-CAM pada foto input",
-  "narrative_summary": "string, hasil template",
-  "urgency_recommendation": "segera periksa dokter" | "pantau berkala"
-}
+Request:  multipart/form-data { image: File, age?, sex?, localization? }   (dari form website, boleh "unknown")
+Response: { status, kelas_teratas, nama_kelas, kategori, probabilitas{7}, risiko_ganas,
+            tingkat_keyakinan, saran, alasan_tidak_valid, disclaimer, versi_model }
+status ∈ FOTO_TIDAK_VALID | RISIKO_TINGGI | PERLU_PEMERIKSAAN | TIDAK_PASTI | RISIKO_RENDAH
+
+POST /chat   (versi 1)
+Request:  { hasil_skrining: <JSON /predict>, pesan: 1–500 karakter, riwayat: [{peran, isi}] maks 10 }
+Response: { jawaban, sumber: "llm" | "template", alasan_template, disclaimer }
 ```
 
 ## Dataset & limitasi yang harus tetap terbuka
@@ -70,7 +72,7 @@ Model dilatih pada foto dermatoskop, sedangkan aplikasi dipakai pada foto kamera
 
 ## Batasan keras — jangan dilanggar tanpa tanya dulu
 
-- **Jangan tambahkan dependency API LLM berbayar** (OpenAI, Claude API, dll) untuk logic inti klasifikasi atau ringkasan naratif. Ringkasan naratif template-based, bukan LLM call — menjaga biaya operasional nol dan tidak bergantung pihak ketiga (relevan untuk justifikasi RAB proposal).
+- **LLM hanya untuk penjelasan dan chatbot, tidak pernah untuk keputusan.** Sesuai arahan dosen, chatbot memakai LLM gratis via OpenRouter, dipanggil dari `apps/api` setelah status triase final. LLM tidak boleh mengubah status; jawaban yang bertentangan diganti template; selalu ada fallback template kalau LLM gagal. Jangan kirim gambar, data pribadi, atau API key ke LLM. Jangan tambahkan API LLM **berbayar** tanpa diskusi (biaya).
 - **Jangan commit bobot model (`.pth`, `.pt`, `.onnx`, `.pkl`) atau dataset mentah** ke git — sudah di-`.gitignore`, jangan di-override.
 - **Jangan ubah framing produk** jadi "mendiagnosis" — selalu "membantu skrining awal, tetap harus dikonfirmasi dokter".
 - **Jangan ganti arsitektur model** dari EfficientNet-B2 tanpa diskusi (lihat alasan di atas).

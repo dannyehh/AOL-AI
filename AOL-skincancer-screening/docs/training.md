@@ -7,11 +7,12 @@ Training dilakukan offline di Kaggle (GPU), bukan di laptop. Hasilnya (`.pth`) d
 | Hal | Keputusan |
 |---|---|
 | Model | EfficientNet-B2 (torchvision, pretrained ImageNet), head `Dropout(0.3) + Linear(1408, 7)` |
-| Input | 260×260, normalisasi ImageNet (mean `[0.485, 0.456, 0.406]`, std `[0.229, 0.224, 0.225]`) |
+| Input | 240×320 (tinggi×lebar, resize tanpa crop), normalisasi ImageNet (mean `[0.485, 0.456, 0.406]`, std `[0.229, 0.224, 0.225]`) |
 | Kelas | 7, urutan abjad: `akiec, bcc, bkl, df, mel, nv, vasc` |
 | Imbalance | `CrossEntropyLoss` dengan class weights dihitung dari data **train** saja |
 | Pilih checkpoint | Berdasarkan macro-F1 validasi, bukan akurasi (kelas `nv` ~67% membuat akurasi menyesatkan) |
-| Notebook resmi | `EDA/eda_ham10000_fixed.ipynb` (versi `eda_ham10000.ipynb` yang lama tidak dipakai lagi) |
+| Notebook | Folder `notebook/` (root repo): EfficientNet `maksimalin-effnett-aol-ai.ipynb`, XGBoost metadata 5-fold `xgboost-metadata-oof.ipynb`, orchestrator Opsi B `orchestrator-optB-aol-ai.ipynb`. Notebook di `EDA/` versi lama |
+| Rancangan | `notebook/Rancangan_Pipeline_Skrining_Kanker_Kulit.pdf` (fold, format file prediksi, orchestrator, triase) |
 | Hair removal | Opsional, diputuskan lewat perbandingan (lihat bawah) |
 
 ## Dataset dan pembagian data
@@ -33,7 +34,9 @@ Pembagian dibuat sendiri di notebook: sekitar 80% train, 10% val, 10% test, dike
 
 ## Output
 
-- `best_efficientnet_b2.pth`: `state_dict` bobot model (~31 MB, biner).
+- `best_effnet.pth`: paket `state_dict` + metadata (urutan kelas, ukuran input, mean/std, epoch terbaik), ~31 MB, biner.
+- XGBoost metadata: `folds.csv`, `oof_xgb.csv`, `test_xgb.csv`, `xgb_meta_fold{0..4}.json`, `metadata_features.json`.
+- Orchestrator: `val_effnet.csv`, `test_effnet.csv`, `orchestrator.json`, `triage_config.json`.
 - Log dan grafik: terlihat di halaman versi Kaggle, atau lewat unduhan `.ipynb` yang sudah berisi output.
 - Belum disimpan notebook saat ini, perlu ditambahkan: `model_meta.json` (urutan kelas, ukuran input, mean/std, versi `torch`/`torchvision`), `history.csv`, `metrics.json`, `confusion_matrix.png`.
 

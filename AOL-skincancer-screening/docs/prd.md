@@ -16,15 +16,17 @@ Platform web deteksi dini risiko kanker kulit berbasis foto, dikembangkan untuk 
 
 1. **Scanning foto** — upload/ambil foto lesi kulit via kamera HP, dengan panduan pengambilan foto (pencahayaan, jarak, sudut) dan validasi kualitas otomatis (deteksi blur, deteksi rambut menutupi lesi).
 2. **Klasifikasi 7 kelas** — `mel`, `bcc`, `akiec`, `bkl`, `nv`, `df`, `vasc` (mengikuti label `dx` pada HAM10000), bukan sekadar biner ganas/jinak.
-3. **Confidence score** — probabilitas per kelas dari softmax, ditampilkan sebagai persentase keyakinan, bukan vonis pasti. Perlu kalibrasi (mis. temperature scaling) karena softmax cenderung terlalu percaya diri.
-4. **Heatmap Grad-CAM** — peta area foto yang paling memengaruhi prediksi, ditumpuk di foto input, supaya sistem tidak jadi kotak hitam. Alat bantu sanity check, bukan bukti bahwa prediksi benar.
-5. **Ringkasan naratif** — penjelasan hasil dalam bahasa alami berbasis template (bukan LLM API berbayar, untuk menjaga biaya operasional nol dan tidak bergantung pihak ketiga), menggabungkan kelas, confidence, dan level urgensi.
-6. **Rekomendasi tindak lanjut** — mapping sederhana dari kelas dan confidence ke tingkat urgensi (mis. "segera periksa dokter" vs "pantau berkala"), condong ke sisi waspada saat model ragu.
+3. **Gabungan dua model** — EfficientNet-B2 (foto) dan XGBoost (umur, jenis kelamin, lokasi lesi) digabung oleh orchestrator Logistic Regression, lalu probabilitasnya dikalibrasi.
+4. **Status triase** — aturan if/else dengan ambang dari data mengubah probabilitas jadi satu status: risiko tinggi, perlu pemeriksaan, tidak pasti, risiko rendah, atau foto tidak valid, plus tingkat keyakinan (tinggi/sedang/rendah). Condong ke sisi waspada.
+5. **Saran template per status** — teks tetap yang selalu tampil, tidak bergantung LLM.
+6. **Chatbot konsultasi** — LLM gratis via OpenRouter menjelaskan hasil dan menjawab pertanyaan lanjutan (mis. "kok gatal?"). LLM tidak bisa mengubah status, tidak menerima foto atau data pribadi, dan ada fallback template. Detail: `docs/architecture.md`.
 
 ## Cakupan MVP
 
 **Inti (wajib jalan untuk demo):**
-- Unggah foto → kelas, probabilitas per kelas, heatmap Grad-CAM, rekomendasi urgensi, ringkasan naratif.
+- Unggah foto → status triase, tingkat keyakinan, saran template, probabilitas per kelas (di bagian detail).
+- Chatbot dengan pengaman dan fallback template.
+- Form umur, jenis kelamin, dan lokasi lesi (semua boleh "Tidak tahu") untuk cabang XGBoost.
 - Validasi foto: tolak foto buram, terlalu gelap, atau jelas bukan lesi kulit. Tanpa ini model tetap menjawab salah satu dari 7 kelas untuk foto apa pun.
 - Panduan pengambilan foto (jarak, pencahayaan) di antarmuka.
 - Disclaimer "bukan diagnosis" dan persetujuan pengguna sebelum foto diproses.
@@ -48,7 +50,7 @@ Privasi foto kesehatan, persetujuan, bias populasi dataset, risiko hasil negatif
 - **Ketimpangan jumlah data antar-kelas** (HAM10000 didominasi kelas `nv`) — mitigasi: loss berbobot kelas (class-weighted cross-entropy) atau weighted sampler saat fine-tuning, dan memilih model berdasarkan macro-F1 serta recall `mel`, bukan akurasi.
 - **Keterlambatan integrasi frontend-backend** — mitigasi: kontrak API (format request/response) disepakati di awal sebelum masing-masing pihak mulai coding paralel — lihat `docs/methodology.md`.
 - **Luaran wajib media sosial terlewat** — mitigasi: jadwal unggahan wajib dimasukkan ke roadmap sejak awal, ditugaskan eksplisit ke peran Dokumentasi & QA.
-- **Ketergantungan pada LLM API eksternal untuk ringkasan naratif** — dihindari dengan pendekatan template-based, sehingga tidak ada risiko biaya berlangganan atau downtime pihak ketiga.
+- **LLM eksternal (OpenRouter) gagal, kuota habis, atau menjawab bertentangan dengan status** — mitigasi: status sudah final sebelum LLM dipanggil, cek kontradiksi kata kunci, fallback teks template, timeout 15 detik, dan foto/data pribadi tidak pernah dikirim.
 - **Bias populasi dataset** (HAM10000 mayoritas kulit terang) — dicatat terbuka sebagai limitasi riset, bukan ditutupi. Lihat `docs/domain-knowledge.md`.
 
 ## Referensi lain

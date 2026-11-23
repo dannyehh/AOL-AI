@@ -45,10 +45,11 @@ torch
 torchvision
 opencv-python
 scikit-learn
+xgboost
 pandas
 numpy
 pillow
-grad-cam
+grad-cam   # hanya kalau Grad-CAM jadi dipakai
 fastapi
 uvicorn
 python-multipart
@@ -92,7 +93,7 @@ Untuk ml-service, jalankan test Python dengan `pytest` dari dalam `apps/ml-servi
 
 ## Model terlatih
 
-Bobot model EfficientNet (`.pth`) **tidak** disimpan di git (lihat `.gitignore`). Hasil fine-tuning dari Kaggle/Colab (GPU) harus diunduh manual dan ditaruh di path yang sesuai `MODEL_PATH` pada `.env` (default: `apps/ml-service/model/best_efficientnet_b2.pth`). Inference berjalan di CPU, tidak butuh GPU lokal. Arsitektur saat dimuat harus sama dengan saat training: `torchvision.models.efficientnet_b2` dengan head `Dropout(0.3) + Linear(1408, 7)`, input 260×260, normalisasi ImageNet. Muat dengan `torch.load(path, map_location="cpu", weights_only=True)`. Kalau file belum ada, ml-service tidak akan bisa jalan — training pipeline ada terpisah, lihat `docs/domain-knowledge.md` untuk konteks datasetnya.
+Bobot model EfficientNet (`.pth`) **tidak** disimpan di git (lihat `.gitignore`). Hasil fine-tuning dari Kaggle/Colab (GPU) harus diunduh manual dan ditaruh di path yang sesuai `MODEL_PATH` pada `.env` (default: `apps/ml-service/model/best_effnet.pth`). Inference berjalan di CPU, tidak butuh GPU lokal. Arsitektur saat dimuat harus sama dengan saat training: `torchvision.models.efficientnet_b2` dengan head `Dropout(0.3) + Linear(1408, 7)`, input 240×320 (tinggi×lebar, resize tanpa crop), normalisasi ImageNet. File berisi paket `state_dict` + metadata: muat dengan `ckpt = torch.load(path, map_location="cpu", weights_only=True)` lalu `model.load_state_dict(ckpt["state_dict"])`. Selain itu ml-service butuh `xgb_meta_fold{0..4}.json`, `metadata_features.json`, `orchestrator.json`, dan `triage_config.json` di folder `MODEL_DIR`. Kalau file belum ada, ml-service tidak akan bisa jalan — training pipeline ada terpisah, lihat `docs/domain-knowledge.md` untuk konteks datasetnya.
 
 ## Troubleshooting umum
 
