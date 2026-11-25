@@ -7,3 +7,7 @@
 
 notebook/Rancangan_Pipeline_Skrining_Kanker_Kulit.pdf
 output/
+
+# Python cache
+__pycache__/
+*.pyc
