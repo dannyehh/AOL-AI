@@ -11,6 +11,7 @@ Setiap keputusan mengembalikan dict transparan `detail_validasi_foto` berisi sko
 ambang yang dipakai, dan penjelasan singkat bahasa Indonesia.
 """
 import io
+import os
 import pathlib
 import sys
 import time
@@ -18,12 +19,27 @@ import time
 import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-ORCH_DIR = ROOT / "ORCHESTRATOR (xgboost dan effnet)"
+
+def _find_orch_dir() -> pathlib.Path:
+    """Temukan folder ORCHESTRATOR baik dari coba lokal/ maupun apps/ml-service/ atau env ORCH_DIR."""
+    env_dir = os.getenv("ORCH_DIR")
+    if env_dir and pathlib.Path(env_dir).exists():
+        return pathlib.Path(env_dir).resolve()
+    here = pathlib.Path(__file__).resolve().parent
+    if (here / "triage.py").exists():
+        return here
+    for parent in here.parents:
+        cand = parent / "ORCHESTRATOR (xgboost dan effnet)"
+        if (cand / "triage.py").exists():
+            return cand
+    return here.parent / "ORCHESTRATOR (xgboost dan effnet)"
+
+
+ORCH_DIR = _find_orch_dir()
 if str(ORCH_DIR) not in sys.path:
     sys.path.insert(0, str(ORCH_DIR))
 
-from triage import cek_kualitas_foto  # noqa: E402  # type: ignore[import-not-found]
+from triage import SARAN_FOTO_TIDAK_VALID, cek_kualitas_foto  # noqa: E402  # type: ignore[import-not-found]
 
 
 def open_image_rgb(src):
@@ -84,21 +100,7 @@ CLIP_PROMPTS = {
     ],
 }
 
-SARAN_KHUSUS_GATE = {
-    "bukan_foto_kulit": (
-        "Gambar tidak terdeteksi sebagai foto close-up kulit. "
-        "Upload atau ambil foto jarak dekat langsung pada area kulit yang ingin diperiksa."
-    ),
-    "tidak_terdeteksi_lesi": (
-        "Foto terlihat seperti kulit polos tanpa lesi atau bercak yang jelas. "
-        "Arahkan kamera lebih dekat tepat pada lesi/tahi lalat dengan pencahayaan cukup."
-    ),
-    "blur": "Foto terlalu buram. Ambil ulang dengan fokus tenang pada lesi dan cahaya cukup.",
-    "terlalu_gelap": "Foto terlalu gelap. Ambil ulang di tempat yang lebih terang tanpa bayangan menutup lesi.",
-    "terlalu_terang": "Foto terlalu terang/silau. Hindari flash terlalu dekat dan ambil ulang.",
-    "resolusi_terlalu_kecil": "Resolusi foto terlalu kecil (< 224 px). Gunakan foto dengan resolusi lebih tajam.",
-    "format_tidak_valid": "Format gambar tidak valid. Gunakan file JPG/PNG RGB.",
-}
+SARAN_KHUSUS_GATE = SARAN_FOTO_TIDAK_VALID
 
 
 class PhotoGate:
