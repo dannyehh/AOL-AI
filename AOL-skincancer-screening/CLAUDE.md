@@ -53,16 +53,24 @@ False negative (model bilang aman padahal `mel`) jauh lebih berbahaya daripada f
 Kontrak dibuat lebih dulu, sebelum FE, ML, dan serving bekerja paralel. Sumber kebenaran: **`docs/architecture.md` bagian Kontrak API** (mengikuti PDF bagian 10). Ringkasnya:
 
 ```
+GET /health
+Response: { status: "ok" | "tidak_siap", api, ml_service: { terhubung, siap, versi_model } }   (200 / 503)
+
 POST /predict
-Request:  multipart/form-data { image: File, age?, sex?, localization? }   (dari form website, boleh "unknown")
+Request:  multipart/form-data { image: File JPG/PNG ≤15 MB, age?, sex?, localization? }   (dari form website, boleh "unknown")
 Response: { status, kelas_teratas, nama_kelas, kategori, probabilitas{7}, risiko_ganas,
-            tingkat_keyakinan, saran, alasan_tidak_valid, disclaimer, versi_model }
+            tingkat_keyakinan, saran, alasan_tidak_valid, disclaimer, versi_model,
+            top_3_kelas, validasi_metadata }
 status ∈ FOTO_TIDAK_VALID | RISIKO_TINGGI | PERLU_PEMERIKSAAN | TIDAK_PASTI | RISIKO_RENDAH
 
 POST /chat   (versi 1)
-Request:  { hasil_skrining: <JSON /predict>, pesan: 1–500 karakter, riwayat: [{peran, isi}] maks 10 }
-Response: { jawaban, sumber: "llm" | "template", alasan_template, disclaimer }
+Request:  { hasil_skrining: <JSON /predict>, pesan: 1–500 karakter, riwayat: [{peran, isi}] (10 terakhir dipakai) }
+Response: { jawaban (≤1500 karakter), sumber: "llm" | "template", alasan_template, disclaimer }
+
+Error: { statusCode, error, message: string (bahasa Indonesia), detail: string[] }; kode 400, 404, 413, 415, 429, 500, 502, 503, 504
 ```
+
+Implementasi gateway: `apps/api/src/`. Teks chatbot (system prompt, template, daftar kata pengaman): `apps/api/src/chat/chat-content.ts`.
 
 ## Dataset & limitasi yang harus tetap terbuka
 

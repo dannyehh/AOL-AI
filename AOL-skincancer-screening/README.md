@@ -91,13 +91,14 @@ Status sudah final sebelum LLM dipanggil. Detail lengkap, kontrak API, dan atura
 
 ```bash
 git clone <url-repo-kalian>
-cd skin-cancer-detector
+cd <nama-folder-repo>
 
 npm install
-cp .env.example .env
+cp env.example .env          # Windows: copy env.example .env
+npm run dev:api              # API gateway di http://localhost:3000
 ```
 
-Panduan setup lengkap (termasuk ml-service Python): **[docs/installation.md](docs/installation.md)**.
+Panduan setup lengkap (termasuk ml-service Python): **[docs/installation.md](docs/installation.md)**. Detail API gateway (endpoint, konfigurasi, tes): **[apps/api/README.md](apps/api/README.md)**.
 
 ## Data
 

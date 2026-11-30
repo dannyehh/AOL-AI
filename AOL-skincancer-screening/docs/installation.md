@@ -14,7 +14,7 @@ Opsional tapi disarankan: [Claude Code](https://code.claude.com) (extension VSCo
 
 ```bash
 git clone <url-repo-kalian>
-cd skin-cancer-detector
+cd <nama-folder-repo>
 ```
 
 ## 2. Setup frontend + backend (npm workspace)
@@ -23,7 +23,7 @@ cd skin-cancer-detector
 npm install
 ```
 
-Ini otomatis install dependency `apps/web` dan `apps/api` sekaligus (keduanya terdaftar di `workspaces` pada `package.json` root).
+Ini otomatis install dependency `apps/web` dan `apps/api` sekaligus (keduanya terdaftar di `workspaces` pada `package.json` root). Jalankan dari **root repo**, bukan dari dalam `apps/api` atau `apps/web`.
 
 ## 3. Setup ML service (Python) — terpisah dari npm
 
@@ -58,24 +58,40 @@ python-multipart
 ## 4. Environment variables
 
 ```bash
-cp .env.example .env
+cp env.example .env          # Mac/Linux
+copy env.example .env        # Windows (PowerShell / cmd)
 ```
 
-Isi sesuai kebutuhan lokal — untuk development biasanya nilai default di `.env.example` sudah cukup (tidak ada API key eksternal yang wajib diisi, karena sistem ini tidak bergantung API AI berbayar).
+Satu file `.env` di root repo dipakai bersama oleh `apps/api`, `apps/ml-service`, dan `apps/web`. File ini sudah di-`.gitignore`, jadi **jangan pernah di-commit**. `env.example` adalah template tanpa rahasia yang ikut di-commit.
+
+Untuk development, nilai default sudah cukup. Satu-satunya yang opsional untuk diisi:
+
+| Variabel | Kapan perlu |
+|---|---|
+| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | Supaya chatbot memakai LLM. Daftar gratis di openrouter.ai → **Keys**; pilih model berakhiran `:free`. Kalau dikosongkan, chatbot tetap jalan dengan jawaban template. Tidak ada API berbayar yang dipakai |
+
+Daftar lengkap variabel `apps/api` dan artinya: [`apps/api/README.md`](../apps/api/README.md#konfigurasi-env-di-root-repo).
 
 ## 5. Jalankan development
 
-Buka 3 terminal terpisah (atau pakai `npm run dev` untuk web+api sekaligus, ml-service tetap manual karena beda runtime):
+Ada 3 program yang perlu jalan bersamaan. Buka terminal terpisah untuk masing-masing (semua dari root repo):
 
 ```bash
-# Terminal 1 — web + api sekaligus
-npm run dev
-
-# Terminal 2 — ml-service (Python, venv harus aktif)
+# Terminal 1: ml-service (Python, venv harus aktif)
 cd apps/ml-service
-source venv/bin/activate   # kalau belum aktif
-uvicorn main:app --reload --port 8000
+source venv/bin/activate        # Windows: venv\Scripts\activate
+uvicorn server:app --port 8000
+
+# Terminal 2: API gateway
+npm run dev:api
+
+# Terminal 3: frontend
+npm run dev:web
 ```
+
+`npm run dev` menjalankan web + api sekaligus dalam satu terminal, tetapi baru bisa dipakai setelah `apps/web` berisi project React. Sebelum itu, perintah tersebut gagal dengan `No workspaces found: --workspace=apps/web`. Pakai `npm run dev:api` saja.
+
+> **Catatan ml-service:** file server (`server.py`, `photo_gate.py`, `base_models.py`) dan modul orchestrator (`ORCHESTRATOR (xgboost dan effnet)/`) sedang dipindahkan ke `apps/ml-service` oleh penanggung jawab ml-service. `server.py` mencari folder orchestrator di lokasi tertentu dan bobot model di `MODEL_DIR`; ikuti petunjuk di bagian atas `server.py` sampai bagian ini diperbarui.
 
 Default port:
 - Frontend (Vite): `http://localhost:5173`
@@ -85,9 +101,14 @@ Default port:
 ## 6. Verifikasi
 
 ```bash
-npm run typecheck   # cek TypeScript di web + api
-npm run test        # jalankan test suite yang ada
+npm run typecheck   # cek TypeScript di semua workspace yang sudah ada
+npm run test        # jalankan unit test di semua workspace yang sudah ada
+npm run test:e2e --workspace=apps/api   # e2e test API gateway
 ```
+
+Cek sistem berjalan: buka `http://localhost:3000/health` di browser.
+- `"status":"ok"` (HTTP 200): API gateway dan ml-service siap.
+- `"status":"tidak_siap"` (HTTP 503): API gateway jalan, tetapi ml-service belum jalan atau masih memuat model (start pertama butuh beberapa detik).
 
 Untuk ml-service, jalankan test Python dengan `pytest` dari dalam `apps/ml-service` (setelah `pip install pytest` kalau belum ada).
 
@@ -112,6 +133,12 @@ Arsitektur saat dimuat harus sama dengan saat training: `timm.create_model("effi
 | Masalah | Kemungkinan penyebab |
 |---|---|
 | `npm install` gagal di workspace | Pastikan Node.js versi 20+, cek dengan `node --version` |
+| `npm` / `node` tidak dikenali (`is not recognized`) setelah install Node.js | Terminal/VS Code dibuka sebelum Node.js terpasang. Tutup **semua** jendela VS Code / terminal, lalu buka lagi |
+| API gateway berhenti saat start dengan `Environment variable tidak valid` | Ada nilai salah di `.env` (mis. `API_PORT=abc`). Pesan error menyebut variabel mana yang salah |
+| `npm run dev` gagal dengan `No workspaces found: --workspace=apps/web` | Frontend belum dibuat. Pakai `npm run dev:api` |
+| `/health` atau `/predict` membalas 503 | ml-service belum jalan, atau masih memuat model |
+| `/predict` membalas 429 | Lebih dari 10 permintaan per menit dari IP yang sama. Tunggu 1 menit |
+| Chatbot selalu menjawab "Maaf, asisten sedang tidak dapat dihubungi" | `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` di `.env` kosong atau salah. Restart API gateway setelah mengubah `.env` |
 | `ModuleNotFoundError` di ml-service | venv belum diaktifkan sebelum `pip install`/menjalankan server |
 | API gateway gak bisa connect ke ml-service | Cek `ML_SERVICE_URL` di `.env` sesuai port ml-service yang aktif |
 | Model gak ketemu saat inference | `MODEL_DIR` di `.env` belum sesuai folder tempat file model diunduh, atau ada file yang kurang (lihat tabel "Model terlatih") |

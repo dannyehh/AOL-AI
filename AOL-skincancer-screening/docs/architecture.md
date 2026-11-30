@@ -86,18 +86,69 @@ Cara memilih ambang: `T_RENDAH` dari target sensitivitas ganas (mulai 95%), `T_T
 
 ## Kontrak API
 
+Frontend hanya berbicara ke `apps/api` (default `http://localhost:3000`, env `VITE_API_URL`). `apps/api` yang meneruskan ke ml-service dan OpenRouter. Implementasi: `apps/api/src/`.
+
+| Endpoint | Untuk | Rate limit per IP |
+|---|---|---|
+| `GET /health` | Cek sistem siap sebelum pengguna mengunggah | Tidak dibatasi |
+| `POST /predict` | Foto (+ metadata) → hasil skrining | 10 per menit |
+| `POST /chat` | Hasil skrining + pertanyaan → jawaban chatbot | 20 per menit |
+
+Batas rate limit diatur di `apps/api/src/config/rate-limit.ts`.
+
+### Format error (semua endpoint)
+
+Semua error dari semua endpoint memakai **satu bentuk yang sama**:
+
+```json
+{ "statusCode": 400, "error": "Bad Request", "message": "Isian tidak valid.",
+  "detail": ["age harus berupa angka", "sex harus salah satu dari: male, female, unknown"] }
+```
+
+| Field | Tipe | Keterangan |
+|---|---|---|
+| `statusCode` | number | Sama dengan kode status HTTP |
+| `error` | string | Nama status HTTP standar (mis. `Bad Request`). Untuk logika, bukan untuk ditampilkan |
+| `message` | string | **Selalu satu teks** bahasa Indonesia, siap ditampilkan ke pengguna |
+| `detail` | string[] | **Selalu ada.** Rincian per isian yang salah (error validasi); kosong `[]` untuk error lain |
+
+Pesan bawaan library (bahasa Inggris, mis. "File too large", "Unexpected end of JSON input") diganti pesan bahasa Indonesia. Error tak terduga dibalas 500 "Terjadi kesalahan pada server." tanpa detail internal (detail hanya dicatat di log server). Implementasi: `apps/api/src/common/http-error.filter.ts`.
+
+| Kode | Arti | Contoh `message` |
+|---|---|---|
+| 400 | Isian tidak valid | "Isian tidak valid." (rincian di `detail`), "Field \"image\" wajib berisi file foto.", "Format foto harus JPG atau PNG.", "File foto rusak atau tidak bisa dibaca.", "Isi permintaan harus JSON yang valid." |
+| 404 | Alamat tidak ada | "Alamat tidak ditemukan." |
+| 413 | Foto lebih dari 15 MB | "Ukuran foto maksimal 15 MB." |
+| 415 | `/predict` tidak dikirim sebagai `multipart/form-data` | "Foto harus dikirim sebagai multipart/form-data." |
+| 429 | Rate limit terlampaui | "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi." |
+| 502 | ml-service membalas error atau format yang tidak sesuai kontrak | "Terjadi kesalahan pada layanan analisis." |
+| 503 | ml-service mati / tidak bisa dihubungi | "Layanan analisis sedang tidak tersedia. Silakan coba lagi nanti." |
+| 504 | ml-service lebih lama dari `ML_TIMEOUT_SECONDS` (default 60 detik) | "Analisis foto terlalu lama. Silakan coba lagi." |
+| 500 | Error tak terduga di `apps/api` | "Terjadi kesalahan pada server." |
+
+### `GET /health` (web → api → ml-service)
+
+Gateway menanyakan `GET /health` ke ml-service (batas 3 detik). **200** kalau ml-service siap, **503** kalau mati, belum selesai memuat model, atau membalas format yang tidak dikenal. Frontend bisa memanggilnya saat halaman dibuka dan menampilkan "server sedang tidak siap" sebelum pengguna repot mengunggah.
+
+```json
+{ "status": "ok", "api": "ok",
+  "ml_service": { "terhubung": true, "siap": true, "versi_model": "effnet-b2-5fold_xgb-5fold_lr-v1.1" } }
+```
+
+Saat tidak siap: `"status": "tidak_siap"`, dan `ml_service.terhubung` / `ml_service.siap` menunjukkan penyebabnya. Info internal ml-service (`device`, `clip_model`) tidak diteruskan.
+
 ### `POST /predict` (web → api → ml-service)
 
 Request: `multipart/form-data`
 
 | Field | Wajib | Nilai | Kalau dilewati |
 |---|---|---|---|
-| `image` | Ya | File foto (JPG/PNG) | — |
-| `age` | Tidak | Bilangan bulat 0–100 | Dikirim kosong → `NaN` (XGBoost menangani nilai kosong) |
-| `sex` | Tidak | `male`, `female`, `unknown` | `unknown` |
-| `localization` | Tidak | Salah satu dari 15 nilai di tabel bawah | `unknown` |
+| `image` | Ya | File foto **JPG atau PNG, maksimal 15 MB**. Format dicek dari isi file (*magic bytes*), bukan dari nama file | — |
+| `age` | Tidak | Bilangan bulat 0–100 | Tidak diteruskan; ml-service memakai `NaN` (XGBoost menangani nilai kosong) |
+| `sex` | Tidak | `male`, `female`, `unknown` | Tidak diteruskan; ml-service memakai `unknown` |
+| `localization` | Tidak | Salah satu dari 15 nilai di tabel bawah | Tidak diteruskan; ml-service memakai `unknown` |
 
-Daftar nilai sama persis dengan data latih XGBoost (`metadata_features.json`). `apps/api` menolak nilai di luar daftar (HTTP 400).
+Daftar nilai sama persis dengan data latih XGBoost (`metadata_features.json`). `apps/api` menolak nilai di luar daftar (HTTP 400). Isian kosong (`""`) dianggap tidak diisi. `apps/api` sengaja **tidak** mengisi nilai default sendiri: kalau semua metadata kosong, ml-service otomatis memakai orchestrator fallback (EfficientNet saja). Field lain yang diterima `server.py` (`strict_fallback`, `use_clip`) tidak diteruskan dari pengguna.
 
 #### Form metadata di website
 
@@ -127,6 +178,12 @@ Response (PDF 10.1):
 | `alasan_tidak_valid` | string \| null | Hanya untuk `FOTO_TIDAK_VALID` (mis. `blur`) |
 | `disclaimer` | string | Teks tetap |
 | `versi_model` | string | Untuk pelacakan, mis. `effnet-b2-5fold-v3_xgbmeta5f_lr` |
+| `top_3_kelas` | array | 3 kelas teratas: `{kelas, nama_kelas, kategori, probabilitas}`. Kosong jika foto tidak valid |
+| `validasi_metadata` | string[] | Catatan dari ml-service soal metadata (mis. "age kosong -> NaN"). Boleh tidak ditampilkan. **Tidak dikirim ke LLM** karena bisa memuat umur/lokasi |
+
+`top_3_kelas` dan `validasi_metadata` ditambahkan atas kesepakatan tim. Field lain dari ml-service (`detail_validasi_foto`, `waktu_ms`, `mode_inferensi`, `metadata_terpakai`, `catatan_kelas_teratas`) **dibuang** oleh `apps/api` karena info internal. Kalau ml-service membalas di luar skema ini (mis. `status` tidak dikenal), `apps/api` membalas **502**.
+
+Error: 400, 413, 415, 429, 502, 503, 504 (lihat "Format error").
 
 Contoh:
 
@@ -143,7 +200,13 @@ Contoh:
   "saran": "Kemungkinan besar lesi jinak. Pantau perubahan ukuran, warna, dan bentuk (aturan ABCDE).",
   "alasan_tidak_valid": null,
   "disclaimer": "Alat bantu skrining, bukan diagnosis. Konsultasikan dengan dokter.",
-  "versi_model": "effnet-b2-5fold-v3_xgbmeta5f_lr"
+  "versi_model": "effnet-b2-5fold-v3_xgbmeta5f_lr",
+  "top_3_kelas": [
+    {"kelas": "nv", "nama_kelas": "Nevus melanositik (tahi lalat)", "kategori": "jinak", "probabilitas": 0.920},
+    {"kelas": "bkl", "nama_kelas": "Lesi mirip keratosis jinak", "kategori": "jinak", "probabilitas": 0.030},
+    {"kelas": "mel", "nama_kelas": "Melanoma", "kategori": "ganas", "probabilitas": 0.030}
+  ],
+  "validasi_metadata": []
 }
 ```
 
@@ -168,7 +231,7 @@ Request (`application/json`):
 |---|---|
 | `hasil_skrining` | Wajib. Divalidasi ulang di `apps/api` (field dan nilai `status` harus sesuai skema `/predict`) |
 | `pesan` | Wajib, 1–500 karakter |
-| `riwayat` | Opsional. Hanya 10 pesan terakhir yang dipakai; `peran` ∈ `pengguna`, `asisten`; tiap `isi` maksimal 1000 karakter |
+| `riwayat` | Opsional. Maksimal 50 pesan diterima, hanya 10 terakhir yang dipakai; `peran` ∈ `pengguna`, `asisten`; tiap `isi` maksimal 1000 karakter |
 
 Response 200:
 
@@ -183,19 +246,21 @@ Response 200:
 
 | Field | Keterangan |
 |---|---|
-| `jawaban` | Teks untuk pengguna, maksimal sekitar 1200 karakter |
+| `jawaban` | Teks untuk pengguna, maksimal 1500 karakter (dinaikkan dari 1200 supaya 2–3 paragraf + pertanyaan pendamping tidak terpotong) |
 | `sumber` | `llm` atau `template` |
 | `alasan_template` | `null` kalau dari LLM; kalau template: `foto_tidak_valid`, `timeout`, `llm_gagal`, `kuota_habis`, atau `kontradiksi` |
 | `disclaimer` | Teks tetap, selalu ada |
 
-Error: **400** (input tidak valid), **429** (rate limit terlampaui). Kegagalan LLM **bukan** error: tetap 200 dengan `sumber: "template"`.
+Error: **400** (input tidak valid; rincian di `detail`, mis. `"pesan: pesan maksimal 500 karakter"`), **429** (rate limit terlampaui). Kegagalan LLM **bukan** error: tetap 200 dengan `sumber: "template"`. Kalau `OPENROUTER_API_KEY` atau `OPENROUTER_MODEL` kosong, `/chat` tetap jalan dengan template (`alasan_template: "llm_gagal"`).
 
-Perilaku di `apps/api`:
-1. Status `FOTO_TIDAK_VALID` → LLM tidak dipanggil, kembalikan template cara memotret ulang.
-2. Susun system prompt (PDF 11.3) + `hasil_skrining` + riwayat + pesan, panggil `OPENROUTER_MODEL` dengan batas waktu `LLM_TIMEOUT_SECONDS`.
-3. **Tanda bahaya di pesan pengguna** (gatal, berdarah, luka tidak sembuh, membesar, berubah warna/bentuk, tidak hilang-hilang): jawaban wajib menyarankan pemeriksaan ke dokter. Kalau jawaban LLM tidak memuatnya, tambahkan kalimat template.
-4. Cek kontradiksi jawaban vs status (PDF 11.5). Gagal → ganti template, `alasan_template: "kontradiksi"`.
-5. Tidak ada penyimpanan percakapan di server. Riwayat dibawa oleh frontend. Log hanya status, versi model, sumber jawaban, dan waktu.
+Perilaku di `apps/api` (`src/chat/chat.service.ts`). Semua teks (system prompt, template, daftar kata) ada di satu file, `src/chat/chat-content.ts`, supaya bisa direview anggota tim non-backend:
+1. Status `FOTO_TIDAK_VALID` → LLM tidak dipanggil, kembalikan template cara memotret ulang sesuai `alasan_tidak_valid` (teks dari `photo_gate.py`).
+2. Susun system prompt (versi tim; berisi ringkasan hasil **tanpa** `validasi_metadata`) + 10 riwayat terakhir + pesan, panggil `OPENROUTER_MODEL` dengan batas waktu `LLM_TIMEOUT_SECONDS`.
+3. LLM gagal / timeout / kuota habis → template: pembuka sesuai penyebab + ringkasan hasil per status.
+4. Cek kontradiksi jawaban vs status (daftar kata per status, mis. "aman" / "tidak perlu ke dokter" untuk status selain `RISIKO_RENDAH`, "pasti jinak" / "Anda 70% terkena melanoma" untuk semua status). Ketemu → ganti template, `alasan_template: "kontradiksi"`. Pengecekan berbasis kata kunci dan sengaja condong waspada: jawaban yang sebenarnya baik kadang ikut diganti, tapi jawaban berbahaya tidak lolos.
+5. **Tanda bahaya di pesan pengguna** (gatal, berdarah, bernanah, nyeri, luka tidak sembuh, membesar, berubah warna/bentuk, tidak hilang-hilang, tumbuh cepat): jawaban wajib menyarankan pemeriksaan ke dokter. Kalau belum, tambahkan kalimat template. Gejala yang diingkari ("tidak gatal", "ga berdarah") tidak dihitung, karena chatbot memang menanyakan gejala itu.
+6. Jawaban dipotong rapi di batas 1500 karakter (kalimat tanda bahaya selalu utuh).
+7. Tidak ada penyimpanan percakapan di server. Riwayat dibawa oleh frontend. Log hanya status, versi model, sumber jawaban, dan alasan template, tanpa isi percakapan.
 
 Catatan keamanan: karena `hasil_skrining` dikirim balik oleh browser, pengguna bisa mengubahnya, tapi dampaknya hanya ke percakapannya sendiri. Kalau nanti perlu lebih ketat, `/predict` bisa mengembalikan `scan_id` dan hasilnya disimpan sementara di server.
 
@@ -210,11 +275,11 @@ LLM hanya untuk **penjelasan dan konsultasi**. Ia menerima JSON hasil sebagai ko
 
 | Dikirim | Tidak pernah dikirim |
 |---|---|
-| JSON hasil `/predict` | Gambar lesi |
-| Pertanyaan pengguna | Nama, email, atau data pribadi lain |
-| Riwayat chat sesi itu (maks 10 pesan) | API key |
+| Ringkasan hasil `/predict` (status, kelas, risiko_ganas, keyakinan, saran, top 3) | Gambar lesi |
+| Pertanyaan pengguna | Umur, jenis kelamin, lokasi lesi (termasuk `validasi_metadata`) |
+| Riwayat chat sesi itu (maks 10 pesan) | Nama, email, data pribadi lain, API key |
 
-Aturan inti system prompt (lengkapnya di PDF 11.3): status adalah keputusan final; tidak memberi diagnosis pasti; tidak meresepkan obat atau dosis; selalu sarankan ke dokter sesuai status; perdarahan, luka tidak sembuh, atau benjolan tumbuh cepat → segera ke fasilitas kesehatan; bahasa Indonesia sederhana; tolak pertanyaan di luar kesehatan kulit; ingatkan bahwa ini alat skrining.
+Aturan inti system prompt (teks lengkap versi tim di `apps/api/src/chat/chat-content.ts`; rancangan awal di PDF 11.3): status adalah keputusan final; tidak memberi diagnosis pasti; tidak meresepkan obat atau dosis; selalu sarankan ke dokter sesuai status; perdarahan, luka tidak sembuh, atau benjolan tumbuh cepat → segera ke fasilitas kesehatan; bahasa Indonesia sederhana; tolak pertanyaan di luar kesehatan kulit; ingatkan bahwa ini alat skrining.
 
 Pengaman di `apps/api`:
 1. **Cek kontradiksi**: kalau status `RISIKO_TINGGI` tapi jawaban LLM berisi "aman", "tidak perlu ke dokter", atau "pasti jinak", jawaban diganti teks template.
@@ -240,5 +305,7 @@ Pengaman di `apps/api`:
 | 3 | Target sensitivitas ganas | Mulai 95%, lihat persentase rujukan, lalu putuskan |
 | 4 | Gerbang foto valid | Aturan sederhana dulu |
 | 5 | Chatbot LLM | **Dipakai** (OpenRouter, model gratis) dengan fallback template, sesuai arahan dosen |
-| 6 | Kontrak API | Skema baru di atas. `/chat` versi 1 ditulis di atas, perlu dicek backend dan frontend sebelum dikunci |
+| 6 | Kontrak API | Skema di atas sudah diimplementasikan di `apps/api` (`/health`, `/predict`, `/chat` versi 1). Perlu dicek frontend sebelum dikunci |
+| 6a | Format error | **Diputuskan:** satu bentuk `{statusCode, error, message, detail}`; `message` selalu teks, `detail` selalu daftar (lihat "Format error") |
+| 6b | Umur 0 (bayi di bawah 1 tahun) | `apps/api` menerima 0–100 sesuai kontrak, tapi ml-service (`orchestrator.py`) memakai syarat `0 < age ≤ 120`, jadi umur 0 diam-diam diganti `NaN` (prediksi tetap jalan, ada catatan di `validasi_metadata`). Usulan perbaikan di ml-service: ubah syaratnya jadi `0 ≤ age`. Perlu dicek dulu ke tim ML apakah data latih HAM10000 memuat umur 0 |
 | 7 | Grad-CAM | Tidak ada di skema PDF. Belum diputuskan: dihapus, atau ditambah sebagai field opsional (hanya menjelaskan bagian EfficientNet) |
