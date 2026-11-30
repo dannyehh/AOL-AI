@@ -1,0 +1,60 @@
+{
+  "numeric": [
+    "age"
+  ],
+  "categorical": {
+    "sex": [
+      "female",
+      "male",
+      "unknown"
+    ],
+    "localization": [
+      "abdomen",
+      "acral",
+      "back",
+      "chest",
+      "ear",
+      "face",
+      "foot",
+      "genital",
+      "hand",
+      "lower extremity",
+      "neck",
+      "scalp",
+      "trunk",
+      "unknown",
+      "upper extremity"
+    ]
+  },
+  "columns": [
+    "age",
+    "sex_female",
+    "sex_male",
+    "sex_unknown",
+    "localization_abdomen",
+    "localization_acral",
+    "localization_back",
+    "localization_chest",
+    "localization_ear",
+    "localization_face",
+    "localization_foot",
+    "localization_genital",
+    "localization_hand",
+    "localization_lower extremity",
+    "localization_neck",
+    "localization_scalp",
+    "localization_trunk",
+    "localization_unknown",
+    "localization_upper extremity"
+  ],
+  "unknown_value": "unknown",
+  "class_order": [
+    "akiec",
+    "bcc",
+    "bkl",
+    "df",
+    "mel",
+    "nv",
+    "vasc"
+  ]
+}
