@@ -1,17 +1,20 @@
-"""Server FastAPI lokal untuk menguji seluruh pipeline ML tanpa FE/BE & tanpa OpenRouter.
+"""FastAPI ML-Service untuk Pipeline Skrining Kanker Kulit (`apps/ml-service`).
 
-Alur per request POST /predict:
-  1. photo_gate.py    -> Cek kualitas dasar + CLIP 3-kategori transparan
-  2. base_models.py   -> 5 Fold EfficientNet-B2 (.pth) + 5 Fold XGBoost (.json)
-  3. orchestrator.py  -> Logistic Regression 14f (utama) atau otomatis Fallback LR 7f
-  4. triage.py        -> Standar if/else triase + tingkat keyakinan
-  5. pipeline.py      -> Susun JSON final + detail transparansi validasi foto & latency
+Alur per request `POST /predict` (sesuai `arsitektur_pipeline_skrining_v1.1.png` & `docs/architecture.md`):
+  1. `photo_gate.py`    -> Cek kualitas piksel (`triage.cek_kualitas_foto`) + CLIP 3-kategori (`ViT-B-32`)
+  2. `base_models.py`   -> 5 Fold EfficientNet-B2 (`.pth`) + 5 Fold XGBoost Metadata (`.json`)
+  3. `orchestrator.py`  -> Logistic Regression 14 fitur (utama) atau otomatis Fallback LR 7 fitur
+  4. `triage.py`        -> Standar if/else triase + tingkat keyakinan + teks saran
+  5. `pipeline.py`      -> Susun JSON final kontrak API untuk `apps/api` & `apps/web`
 
-Jalankan:
-  python "coba lokal/server.py"
-Lalu buka:
-  http://127.0.0.1:8000
+Environment variables opsional (sesuai `env.example`):
+  - `ML_SERVICE_PORT` : port server (default `8000`)
+  - `ML_SERVICE_HOST` : host server (default `127.0.0.1`, set `0.0.0.0` di Docker)
+  - `MODEL_DIR`       : folder bobot `./model` berisi `effnet_fold0..4.pth` & `xgb_meta_fold0..4.json`
+  - `ORCH_DIR`        : lokasi modul `ORCHESTRATOR (xgboost dan effnet)` (otomatis terdeteksi jika tidak diset)
+  - `HAIR_REMOVAL`    : `0` (default mati, sesuai training) atau `1`
 """
+import os
 import pathlib
 import sys
 import time
@@ -22,40 +25,83 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse
 
 HERE = pathlib.Path(__file__).resolve().parent
-ROOT = HERE.parent
-ORCH_DIR = ROOT / "ORCHESTRATOR (xgboost dan effnet)"
+
+
+def _find_orch_dir() -> pathlib.Path:
+    env_dir = os.getenv("ORCH_DIR")
+    if env_dir and pathlib.Path(env_dir).exists():
+        return pathlib.Path(env_dir).resolve()
+    if (HERE / "pipeline.py").exists():
+        return HERE
+    for parent in HERE.parents:
+        cand = parent / "ORCHESTRATOR (xgboost dan effnet)"
+        if (cand / "pipeline.py").exists():
+            return cand
+    return HERE.parent / "ORCHESTRATOR (xgboost dan effnet)"
+
+
+def _build_screening_pipeline():
+    from orchestrator import Orchestrator  # type: ignore[import-not-found]
+    from pipeline import ScreeningPipeline  # type: ignore[import-not-found]
+    from triage import Triage  # type: ignore[import-not-found]
+
+    model_dir = os.getenv("MODEL_DIR")
+    for cand in ([pathlib.Path(model_dir)] if model_dir else []) + [HERE / "model", HERE / "models"]:
+        if (
+            cand.exists()
+            and (cand / "orchestrator.json").exists()
+            and (cand / "metadata_features.json").exists()
+            and (cand / "triage_config.json").exists()
+        ):
+            orch = Orchestrator(
+                config_path=cand / "orchestrator.json",
+                metadata_spec_path=cand / "metadata_features.json",
+            )
+            tri = Triage(config_path=cand / "triage_config.json")
+            return ScreeningPipeline(orchestrator=orch, triage=tri)
+    return ScreeningPipeline()
+
+
+ORCH_DIR = _find_orch_dir()
 for p in (str(HERE), str(ORCH_DIR)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
 from base_models import BaseModels  # noqa: E402  # type: ignore[import-not-found]
 from photo_gate import PhotoGate, open_image_rgb  # noqa: E402  # type: ignore[import-not-found]
-from pipeline import ScreeningPipeline  # noqa: E402  # type: ignore[import-not-found]
 
 photo_gate = PhotoGate()
 base_models = BaseModels()
-screening_pipe = ScreeningPipeline()
+screening_pipe = _build_screening_pipeline()
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    print("\n=== Memuat model untuk Tes Lokal (tunggu beberapa detik pada start pertama) ===")
+    print("\n=== Memuat model ML-Service Skrining Kanker Kulit ===")
     base_models.load()
     photo_gate.load()
-    print("=== Semua model siap! Buka http://127.0.0.1:8000 di browser ===\n")
+    print("=== Semua model siap menerima request (/health & /predict) ===\n")
     yield
 
 
 app = FastAPI(
-    title="Tes Lokal Pipeline Skrining Kanker Kulit (CLIP + EffNet + XGBoost + Orchestrator LR + Triase)",
+    title="ML-Service Pipeline Skrining Kanker Kulit (CLIP + EffNet-B2 + XGBoost + Orchestrator LR + Triase)",
     lifespan=lifespan,
 )
 
 
-@app.get("/", response_class=HTMLResponse)
+@app.get("/")
 async def serve_index():
     html_path = HERE / "index.html"
-    return HTMLResponse(html_path.read_text(encoding="utf-8"))
+    if html_path.exists():
+        return HTMLResponse(html_path.read_text(encoding="utf-8"))
+    return JSONResponse(
+        {
+            "service": "skin-cancer-ml-service",
+            "versi_model": screening_pipe.orchestrator.versi_model,
+            "endpoints": ["GET /health", "POST /predict"],
+        }
+    )
 
 
 @app.get("/health")
@@ -159,4 +205,6 @@ async def predict(
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(app, host="127.0.0.1", port=8000, log_level="info")
+    host = os.getenv("ML_SERVICE_HOST", "127.0.0.1")
+    port = int(os.getenv("ML_SERVICE_PORT", "8000"))
+    uvicorn.run(app, host=host, port=port, log_level="info")

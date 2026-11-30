@@ -1,32 +1,43 @@
-# Daftar File Siap Dikirim ke GitHub (`AOL-AI`)
+# Paket Modul ML, Orchestrator, & Triase (`v1.1`)
 
-Folder ini berisi kumpulan file terbaru yang siap disalin/di-push ke repo GitHub **`AOL-AI (Connect github daniel)`** dengan struktur folder yang sudah disesuaikan.
+Folder ini merangkum seluruh artefak dan modul terbaru pipeline skrining kanker kulit (`effnet-b2-5fold_xgb-5fold_lr-v1.1`) yang siap diintegrasikan ke repo **`AOL-AI`**.
 
-## 1. Root Repo (`AOL-AI/`)
-- `arsitektur_pipeline_skrining_v1.1.png` — Diagram arsitektur terbaru (sudah memuat Gerbang Foto + CLIP 3-Kategori `ViT-B-32`, `Laplacian >= 10`, dukungan `.jxl`, `base_models.py`, Orchestrator LR, Triase If/Else, dan OpenRouter LLM).
+---
 
-## 2. Folder `ORCHESTRATOR (xgboost dan effnet)/`
-*(Menimpa/menyinkronkan isi folder yang sama di repo GitHub, terutama `triage.py` terbaru dengan `min_lap_var=10.0`)*
-- `orchestrator.py` — Modul Orchestrator Logistic Regression (mode utama 14 fitur + fallback 7 fitur, validasi metadata).
-- `triage.py` — Modul Standar Triase If/Else + gerbang kualitas dasar (`min_lap_var=10.0`).
-- `pipeline.py` — Penghubung `cek_kualitas_foto` -> `Orchestrator` -> `Triage` -> JSON output final.
-- `orchestrator.json` — Bobot final Logistic Regression (`coef`, `intercept`, `C`, `temperature`, blok fallback LR 7f, dual MD5 `folds.csv`).
-- `triage_config.json` — Ambang triase & keyakinan final terkunci dari OOF (9.010 gambar).
-- `metadata_features.json` — Skema 19 kolom one-hot & daftar kategori resmi HAM10000 untuk validator.
-- `final_eval.json` — Rekap lengkap metrik evaluasi OOF & TEST, ablasi LR 7f vs LR 14f, dan analisis `balanced`.
-- `oof_orchestrator_predictions.csv` & `test_orchestrator_predictions.csv` — Hasil prediksi terkalibrasi & status triase.
-- `orchestrator_effnet_xgb.ipynb` — Notebook lengkap Orchestrator (sudah tereksekusi penuh).
-- `Ringkasan_Orchestrator_EffNet_XGBoost.pdf` — Laporan ringkas v1.1 (4 halaman).
-- `plots/` — 6 grafik evaluasi resolusi tinggi (`01_*.png` s.d. `06_*.png`).
+## Struktur Isi Folder
 
-## 3. Folder `AOL-skincancer-screening/apps/ml-service/`
-*(Modul Tahap 1 & Tahap 2 + kerangka server FastAPI untuk tim backend ML; sesuaikan path bobot `.pth`/`.json` di `base_models.py` saat deploy ke Hugging Face Spaces)*
-- `photo_gate.py` — Gerbang kualitas dasar + CLIP `ViT-B-32` 3-Kategori Transparan (`lesi_kulit`, `kulit_polos`, `bukan_kulit`) + loader `.jxl` (`open_image_rgb`).
-- `base_models.py` — Loader & inferensi 5 model EfficientNet-B2 + 5 model XGBoost.
-- `server.py` — Kerangka API FastAPI (`GET /health`, `POST /predict`).
-- `requirements.txt` — Daftar dependency Python yang dibutuhkan `ml-service`.
+### 1. Root (`arsitektur_pipeline_skrining_v1.1.png`)
+- **`arsitektur_pipeline_skrining_v1.1.png`** — Diagram arsitektur end-to-end terbaru (`FE -> apps/api -> apps/ml-service -> OpenRouter LLM -> FE`), mencakup Gerbang Validasi Foto (`cek_kualitas_foto` + `CLIP ViT-B-32`), Base Models (`EfficientNet-B2` 5-fold + `XGBoost` 5-fold), Orchestrator (`LR 14f` + `Fallback LR 7f`), dan Standar Triase If/Else.
 
-## Catatan Penting — JANGAN Di-Push ke GitHub
-- Bobot berat **`*.pth` (`effnet_fold0..4.pth`)** dan arsip **`*.zip`** (`final_results.zip`, `xgb_results_untuk_orchestrator.zip`) — simpan di **Hugging Face Spaces / Kaggle** (sudah diblokir oleh `.gitignore` repo).
-- Folder **`coba lokal/Gambar buat tes/`** (termasuk foto WhatsApp pribadi).
-- Folder **`__pycache__/`**, serta file tes lokal murni `index.html` dan `mulai_tes_lokal.bat`.
+### 2. `ORCHESTRATOR (xgboost dan effnet)/` *(Tahap 3 & Tahap 4 — Murni NumPy)*
+- **`orchestrator.py`** — Inferensi Logistic Regression 14 fitur (`effnet_xgb_lr14`), otomatis beralih ke Fallback 7 fitur (`fallback_effnet_only_lr7`) bila metadata kosong/tidak valid, lengkap dengan validator 19 kolom one-hot (`validate_and_encode_metadata`).
+- **`triage.py`** — Gerbang kualitas piksel dasar (`cek_kualitas_foto`, `min_lap_var=10.0`) + aturan keputusan `RISIKO_TINGGI`, `PERLU_PEMERIKSAAN`, `TIDAK_PASTI`, `RISIKO_RENDAH`, `FOTO_TIDAK_VALID` beserta `SARAN_FOTO_TIDAK_VALID` per alasan penolakan.
+- **`pipeline.py`** — Penyusun JSON hasil akhir sesuai kontrak API `docs/architecture.md` (11 field wajib + info tambahan `mode_inferensi` & `top_3_kelas`).
+- **`orchestrator.json`**, **`triage_config.json`**, **`metadata_features.json`** — Bobot, temperatur kalibrasi, ambang triase (terkunci dari OOF 9.010 gambar, Sensitivitas Ganas Test `96,34%`), dan skema fitur metadata.
+- **`final_eval.json`**, **`oof_orchestrator_predictions.csv`**, **`test_orchestrator_predictions.csv`** — Rekap metrik evaluasi dan hasil prediksi.
+- **`orchestrator_effnet_xgb.ipynb`**, **`Ringkasan_Orchestrator_EffNet_XGBoost.pdf`**, & **`plots/01..06_*.png`** — Notebook eksekusi lengkap, laporan ringkas 4 halaman, dan 6 grafik evaluasi.
+
+### 3. `AOL-skincancer-screening/apps/ml-service/` *(Tahap 1, Tahap 2, & FastAPI Server)*
+- **`photo_gate.py`** — Gerbang foto 2 lapis: kualitas piksel dasar + deteksi isi gambar `CLIP ViT-B-32` (`lesi_kulit`, `kulit_polos -> tidak_terdeteksi_lesi`, `bukan_kulit -> bukan_foto_kulit`) serta dukungan baca format JPG/PNG/WebP/JXL (`open_image_rgb`).
+- **`base_models.py`** — Loader & inferensi 5 fold `EfficientNet-B2` (`384x288` bicubic) dan 5 fold `XGBoost`, otomatis mendukung `MODEL_DIR=./model` maupun `HAIR_REMOVAL` sesuai `env.example`.
+- **`server.py`** — FastAPI endpoint `GET /health` dan `POST /predict` (`multipart/form-data`: `image`, opsional `age`, `sex`, `localization`). Otomatis mendeteksi lokasi folder `ORCHESTRATOR (xgboost dan effnet)` maupun `MODEL_DIR`.
+- **`inference_config.json`** — Spesifikasi resmi input & preprocessing EfficientNet-B2 5-fold (`v3`).
+- **`requirements.txt`** — Daftar dependency Python `apps/ml-service`.
+
+---
+
+## Cara Menjalankan `apps/ml-service` (Untuk Tim Backend / Deploy)
+
+1. Install dependency:
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Buat folder `model/` di dalam `apps/ml-service/` (sesuai `MODEL_DIR=./model` pada `env.example`), lalu taruh 10 file bobot model dasar dari Hugging Face / Kaggle:
+   - `effnet_fold0.pth` s.d. `effnet_fold4.pth`
+   - `xgb_meta_fold0.json` s.d. `xgb_meta_fold4.json`
+   *(File `.pth` & `.zip` sengaja tidak dimasukkan ke GitHub karena ukuran besar & masuk `.gitignore`.)*
+3. Jalankan server:
+   ```bash
+   python server.py
+   ```
+   Server berjalan di `http://127.0.0.1:8000` (atau sesuai `ML_SERVICE_HOST` & `ML_SERVICE_PORT`).
