@@ -39,7 +39,7 @@ SARAN_TEMPLATE = {
 # ----------------------------------------------------------------------
 # TAHAP 1: Gerbang kualitas foto (sebelum model dijalankan)
 # ----------------------------------------------------------------------
-def cek_kualitas_foto(img_rgb_uint8, min_side=224, min_lap_var=30.0, min_bright=35.0, max_bright=235.0):
+def cek_kualitas_foto(img_rgb_uint8, min_side=224, min_lap_var=10.0, min_bright=35.0, max_bright=235.0):
     """Return (valid: bool, alasan: str | None). Input: array RGB uint8 (H, W, 3)."""
     arr = np.asarray(img_rgb_uint8)
     if arr.ndim != 3 or arr.shape[2] < 3:
