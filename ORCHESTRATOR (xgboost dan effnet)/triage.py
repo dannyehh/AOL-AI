@@ -35,11 +35,27 @@ SARAN_TEMPLATE = {
     "FOTO_TIDAK_VALID": "Foto kurang memenuhi syarat kualitas. Ambil ulang dengan cahaya cukup, fokus pada lesi, dan jarak dekat.",
 }
 
+SARAN_FOTO_TIDAK_VALID = {
+    "bukan_foto_kulit": (
+        "Gambar tidak terdeteksi sebagai foto close-up kulit. "
+        "Upload atau ambil foto jarak dekat langsung pada area kulit yang ingin diperiksa."
+    ),
+    "tidak_terdeteksi_lesi": (
+        "Foto terlihat seperti kulit polos tanpa lesi atau bercak yang jelas. "
+        "Arahkan kamera lebih dekat tepat pada lesi/tahi lalat dengan pencahayaan cukup."
+    ),
+    "blur": "Foto terlalu buram. Ambil ulang dengan fokus tenang pada lesi dan cahaya cukup.",
+    "terlalu_gelap": "Foto terlalu gelap. Ambil ulang di tempat yang lebih terang tanpa bayangan menutup lesi.",
+    "terlalu_terang": "Foto terlalu terang/silau. Hindari flash terlalu dekat dan ambil ulang.",
+    "resolusi_terlalu_kecil": "Resolusi foto terlalu kecil (< 224 px). Gunakan foto dengan resolusi lebih tajam.",
+    "format_tidak_valid": "Format gambar tidak valid. Gunakan file JPG/PNG RGB.",
+}
+
 
 # ----------------------------------------------------------------------
 # TAHAP 1: Gerbang kualitas foto (sebelum model dijalankan)
 # ----------------------------------------------------------------------
-def cek_kualitas_foto(img_rgb_uint8, min_side=224, min_lap_var=30.0, min_bright=35.0, max_bright=235.0):
+def cek_kualitas_foto(img_rgb_uint8, min_side=224, min_lap_var=10.0, min_bright=35.0, max_bright=235.0):
     """Return (valid: bool, alasan: str | None). Input: array RGB uint8 (H, W, 3)."""
     arr = np.asarray(img_rgb_uint8)
     if arr.ndim != 3 or arr.shape[2] < 3:
@@ -115,10 +131,12 @@ class Triage:
 
     @staticmethod
     def foto_tidak_valid(alasan):
+        kode = alasan or "kualitas_rendah"
+        saran = SARAN_FOTO_TIDAK_VALID.get(kode, SARAN_TEMPLATE["FOTO_TIDAK_VALID"])
         return {
             "status": "FOTO_TIDAK_VALID",
             "risiko_ganas": None,
             "tingkat_keyakinan": None,
-            "saran": SARAN_TEMPLATE["FOTO_TIDAK_VALID"],
-            "alasan_tidak_valid": alasan or "kualitas_rendah",
+            "saran": saran,
+            "alasan_tidak_valid": kode,
         }

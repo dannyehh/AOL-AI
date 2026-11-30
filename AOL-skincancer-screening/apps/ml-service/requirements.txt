@@ -1,0 +1,11 @@
+numpy
+pillow
+pillow-jxl-plugin
+opencv-python-headless
+torch
+timm
+xgboost==3.4.1
+open-clip-torch
+fastapi
+uvicorn
+python-multipart

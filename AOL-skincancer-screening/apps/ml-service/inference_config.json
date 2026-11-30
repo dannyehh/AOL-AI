@@ -1,0 +1,51 @@
+{
+  "version_tag": "effnet-b2-5fold-v3",
+  "arch": "efficientnet_b2",
+  "timm_version": "1.0.30",
+  "torch_version": "2.11.0+cpu",
+  "num_classes": 7,
+  "class_order": [
+    "akiec",
+    "bcc",
+    "bkl",
+    "df",
+    "mel",
+    "nv",
+    "vasc"
+  ],
+  "malignant_classes": [
+    "mel",
+    "bcc",
+    "akiec"
+  ],
+  "input": {
+    "img_h": 288,
+    "img_w": 384,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "channel_order": "RGB",
+    "layout": "NCHW",
+    "preprocess": "PIL RGB -> resize langsung ke (W=384, H=288) bicubic tanpa crop -> uint8 -> /255 -> (x - mean) / std -> tensor NCHW float"
+  },
+  "tta_mode": "none",
+  "tta_aggregation": "rata-rata logit antar view; p = softmax(logit)",
+  "ensemble": "website: z = rata-rata logit 5 fold; p_kalibrasi = softmax(z / temperature)",
+  "checkpoints": [
+    "effnet_fold0.pth",
+    "effnet_fold1.pth",
+    "effnet_fold2.pth",
+    "effnet_fold3.pth",
+    "effnet_fold4.pth"
+  ],
+  "checkpoint_format": "dict: model_state_dict (EMA, tanpa 'module.') + metadata (arch, num_classes, class_order, img_h, img_w, mean, std, tta_mode, fold, epochs, timm_version, ...)",
+  "build_model": "timm.create_model('efficientnet_b2', pretrained=False, num_classes=7)",
+  "temperature_preview": 3.605598
+}
