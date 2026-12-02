@@ -27,3 +27,5 @@ apps/ml-service/data/processed/
 .DS_Store
 Thumbs.db
 .claude/
+
+apps/ml-service/model/

@@ -9,3 +9,4 @@ open-clip-torch
 fastapi
 uvicorn
 python-multipart
+scikit-learn
