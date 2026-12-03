@@ -2,7 +2,7 @@
 
 ## Requirement
 
-- **Node.js 20+** (lihat `.nvmrc` di root — pakai `nvm use` kalau punya nvm)
+- **Node.js 24** (versi di `.nvmrc`, sama dengan deploy; minimal 20) — pakai `nvm use` kalau punya nvm
 - **npm 10+** (bundled dengan Node)
 - **Python 3.10+**
 - **pip**
@@ -91,7 +91,7 @@ npm run dev:web
 
 `npm run dev` menjalankan web + api sekaligus dalam satu terminal, tetapi baru bisa dipakai setelah `apps/web` berisi project React. Sebelum itu, perintah tersebut gagal dengan `No workspaces found: --workspace=apps/web`. Pakai `npm run dev:api` saja.
 
-> **Catatan ml-service:** file server (`server.py`, `photo_gate.py`, `base_models.py`) dan modul orchestrator (`ORCHESTRATOR (xgboost dan effnet)/`) sedang dipindahkan ke `apps/ml-service` oleh penanggung jawab ml-service. `server.py` mencari folder orchestrator di lokasi tertentu dan bobot model di `MODEL_DIR`; ikuti petunjuk di bagian atas `server.py` sampai bagian ini diperbarui.
+> **Catatan ml-service:** `server.py` otomatis mencari folder `ORCHESTRATOR (xgboost dan effnet)/` di folder induk (bisa juga diatur lewat env `ORCH_DIR`), dan bobot model di `MODEL_DIR` atau `apps/ml-service/model/`. Folder `model/` tidak ikut di git; isinya harus diunduh manual (lihat "Model terlatih" di bawah). Variabel lain yang didukung tertulis di bagian atas `server.py`.
 
 Default port:
 - Frontend (Vite): `http://localhost:5173`
@@ -134,6 +134,7 @@ Arsitektur saat dimuat harus sama dengan saat training: `timm.create_model("effi
 |---|---|
 | `npm install` gagal di workspace | Pastikan Node.js versi 20+, cek dengan `node --version` |
 | `npm` / `node` tidak dikenali (`is not recognized`) setelah install Node.js | Terminal/VS Code dibuka sebelum Node.js terpasang. Tutup **semua** jendela VS Code / terminal, lalu buka lagi |
+| `npm.ps1 cannot be loaded because running scripts is disabled` (Windows PowerShell) | Windows memblokir script PowerShell. Jalankan sekali: `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` (jawab `Y`), atau ketik `npm.cmd` sebagai ganti `npm` |
 | API gateway berhenti saat start dengan `Environment variable tidak valid` | Ada nilai salah di `.env` (mis. `API_PORT=abc`). Pesan error menyebut variabel mana yang salah |
 | `npm run dev` gagal dengan `No workspaces found: --workspace=apps/web` | Frontend belum dibuat. Pakai `npm run dev:api` |
 | `/health` atau `/predict` membalas 503 | ml-service belum jalan, atau masih memuat model |
