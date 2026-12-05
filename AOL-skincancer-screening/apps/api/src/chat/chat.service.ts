@@ -69,7 +69,7 @@ export class ChatService {
     const sumber = alasan === null ? 'llm' : 'template';
     // Log tanpa data pribadi dan tanpa isi percakapan.
     this.logger.log(
-      `chat: status=${req.hasil_skrining.status} sumber=${sumber} alasan=${alasan ?? '-'} tanda_bahaya=${perluTambahan} versi_model=${req.hasil_skrining.versi_model}`,
+      `chat: status=${req.hasil_skrining.status} sumber=${sumber} alasan=${alasan ?? '-'} tambah_kalimat_bahaya=${perluTambahan} versi_model=${req.hasil_skrining.versi_model}`,
     );
 
     return { jawaban, sumber, alasan_template: alasan, disclaimer: DISCLAIMER };

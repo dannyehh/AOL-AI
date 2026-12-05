@@ -16,7 +16,8 @@ export const envSchema = z.object({
   // Chatbot (OpenRouter). Boleh kosong: /chat tetap jalan dengan jawaban template.
   OPENROUTER_API_KEY: z.string().optional().default(''),
   OPENROUTER_MODEL: z.string().optional().default(''),
-  LLM_TIMEOUT_SECONDS: z.coerce.number().positive().default(15),
+  // 30 detik: model cadangan Nemotron butuh 6–27 detik (disepakati tim, sebelumnya 15).
+  LLM_TIMEOUT_SECONDS: z.coerce.number().positive().default(30),
 });
 
 export type Env = z.infer<typeof envSchema>;

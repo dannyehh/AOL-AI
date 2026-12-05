@@ -33,10 +33,32 @@ describe('OpenRouterClient.tanya', () => {
     await expect(makeClient().tanya(PESAN)).resolves.toEqual({ ok: true, teks: 'Jawaban.' });
     const init = fetchMock.mock.calls[0][1] as RequestInit;
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer sk-test');
-    expect(JSON.parse(init.body as string)).toMatchObject({
-      model: 'model-gratis:free',
-      messages: PESAN,
+    const body = JSON.parse(init.body as string);
+    expect(body).toMatchObject({ model: 'model-gratis:free', messages: PESAN });
+    expect(body).not.toHaveProperty('models');
+  });
+
+  it('beberapa model dipisah koma → dikirim sebagai daftar cadangan "models"', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(json({ model: 'model-b:free', choices: [{ message: { content: 'Ok.' } }] }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const client = makeClient({ OPENROUTER_MODEL: ' model-a:free , model-b:free ,' });
+    await expect(client.tanya(PESAN)).resolves.toEqual({ ok: true, teks: 'Ok.' });
+    const body = JSON.parse((fetchMock.mock.calls[0][1] as RequestInit).body as string);
+    expect(body.models).toEqual(['model-a:free', 'model-b:free']);
+    expect(body).not.toHaveProperty('model');
+  });
+
+  it('isi OPENROUTER_MODEL hanya koma/spasi → dianggap kosong', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(makeClient({ OPENROUTER_MODEL: ' , ' }).tanya(PESAN)).resolves.toEqual({
+      ok: false,
+      alasan: 'llm_gagal',
     });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('key atau model kosong → llm_gagal tanpa memanggil jaringan', async () => {
@@ -55,6 +77,13 @@ describe('OpenRouterClient.tanya', () => {
 
   it('timeout → timeout', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new DOMException('t', 'TimeoutError')));
+    await expect(makeClient().tanya(PESAN)).resolves.toEqual({ ok: false, alasan: 'timeout' });
+  });
+
+  it('waktu habis saat isi jawaban masih dikirim → timeout (bukan llm_gagal)', async () => {
+    const res = json({});
+    vi.spyOn(res, 'json').mockRejectedValue(new DOMException('t', 'TimeoutError'));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(res));
     await expect(makeClient().tanya(PESAN)).resolves.toEqual({ ok: false, alasan: 'timeout' });
   });
 

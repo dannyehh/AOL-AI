@@ -50,7 +50,7 @@ Privasi foto kesehatan, persetujuan, bias populasi dataset, risiko hasil negatif
 - **Ketimpangan jumlah data antar-kelas** (HAM10000 didominasi kelas `nv`) — mitigasi: loss berbobot kelas (class-weighted cross-entropy) atau weighted sampler saat fine-tuning, dan memilih model berdasarkan macro-F1 serta recall `mel`, bukan akurasi.
 - **Keterlambatan integrasi frontend-backend** — mitigasi: kontrak API (format request/response) disepakati di awal sebelum masing-masing pihak mulai coding paralel — lihat `docs/methodology.md`.
 - **Luaran wajib media sosial terlewat** — mitigasi: jadwal unggahan wajib dimasukkan ke roadmap sejak awal, ditugaskan eksplisit ke peran Dokumentasi & QA.
-- **LLM eksternal (OpenRouter) gagal, kuota habis, atau menjawab bertentangan dengan status** — mitigasi: status sudah final sebelum LLM dipanggil, cek kontradiksi kata kunci, fallback teks template, timeout 15 detik, dan foto/data pribadi tidak pernah dikirim.
+- **LLM eksternal (OpenRouter) gagal, kuota habis, atau menjawab bertentangan dengan status** — mitigasi: status sudah final sebelum LLM dipanggil, cek kontradiksi kata kunci, fallback teks template, timeout 30 detik (frontend menampilkan indikator mengetik selama menunggu), dan foto/data pribadi tidak pernah dikirim.
 - **Bias populasi dataset** (HAM10000 mayoritas kulit terang) — dicatat terbuka sebagai limitasi riset, bukan ditutupi. Lihat `docs/domain-knowledge.md`.
 
 ## Referensi lain

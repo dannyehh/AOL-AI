@@ -255,7 +255,7 @@ Error: **400** (input tidak valid; rincian di `detail`, mis. `"pesan: pesan maks
 
 Perilaku di `apps/api` (`src/chat/chat.service.ts`). Semua teks (system prompt, template, daftar kata) ada di satu file, `src/chat/chat-content.ts`, supaya bisa direview anggota tim non-backend:
 1. Status `FOTO_TIDAK_VALID` → LLM tidak dipanggil, kembalikan template cara memotret ulang sesuai `alasan_tidak_valid` (teks dari `photo_gate.py`).
-2. Susun system prompt (versi tim; berisi ringkasan hasil **tanpa** `validasi_metadata`) + 10 riwayat terakhir + pesan, panggil `OPENROUTER_MODEL` dengan batas waktu `LLM_TIMEOUT_SECONDS`.
+2. Susun system prompt (versi tim; berisi ringkasan hasil **tanpa** `validasi_metadata`) + 10 riwayat terakhir + pesan, panggil `OPENROUTER_MODEL` dengan batas waktu `LLM_TIMEOUT_SECONDS`. Model yang disepakati tim: Gemma 4 31B (utama) lalu Nemotron 3 Ultra (cadangan), keduanya gratis. Kalau model utama penuh (429) atau error, OpenRouter otomatis memakai cadangan (parameter `models`); kalau semua gagal, lanjut ke langkah 3.
 3. LLM gagal / timeout / kuota habis → template: pembuka sesuai penyebab + ringkasan hasil per status.
 4. Cek kontradiksi jawaban vs status (daftar kata per status, mis. "aman" / "tidak perlu ke dokter" untuk status selain `RISIKO_RENDAH`, "pasti jinak" / "Anda 70% terkena melanoma" untuk semua status). Ketemu → ganti template, `alasan_template: "kontradiksi"`. Pengecekan berbasis kata kunci dan sengaja condong waspada: jawaban yang sebenarnya baik kadang ikut diganti, tapi jawaban berbahaya tidak lolos.
 5. **Tanda bahaya di pesan pengguna** (gatal, berdarah, bernanah, nyeri, luka tidak sembuh, membesar, berubah warna/bentuk, tidak hilang-hilang, tumbuh cepat): jawaban wajib menyarankan pemeriksaan ke dokter. Kalau belum, tambahkan kalimat template. Gejala yang diingkari ("tidak gatal", "ga berdarah") tidak dihitung, karena chatbot memang menanyakan gejala itu.
@@ -283,7 +283,7 @@ Aturan inti system prompt (teks lengkap versi tim di `apps/api/src/chat/chat-con
 
 Pengaman di `apps/api`:
 1. **Cek kontradiksi**: kalau status `RISIKO_TINGGI` tapi jawaban LLM berisi "aman", "tidak perlu ke dokter", atau "pasti jinak", jawaban diganti teks template.
-2. **Fallback**: API gagal, timeout (> 15 detik), atau kuota habis → teks template per status. Sistem tetap berfungsi tanpa LLM.
+2. **Fallback**: API gagal, timeout (> 30 detik; dinaikkan dari 15 karena model cadangan Nemotron butuh 6–27 detik), atau kuota habis → teks template per status. Sistem tetap berfungsi tanpa LLM.
 3. **API key** di environment variable server, tidak pernah ke frontend.
 4. **Rate limiting** per pengguna atau IP.
 5. **Logging tanpa data pribadi**: simpan status, versi model, waktu; jangan simpan gambar atau identitas.

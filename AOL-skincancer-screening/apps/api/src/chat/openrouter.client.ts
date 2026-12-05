@@ -18,6 +18,7 @@ export type HasilLlm =
   | { ok: false; alasan: AlasanGagalLlm };
 
 const jawabanSchema = z.object({
+  model: z.string().optional(),
   choices: z
     .array(z.object({ message: z.object({ content: z.string().nullable() }) }))
     .min(1),
@@ -32,17 +33,23 @@ const jawabanSchema = z.object({
 export class OpenRouterClient {
   private readonly logger = new Logger(OpenRouterClient.name);
   private readonly apiKey: string;
-  private readonly model: string;
+  /** Urutan model: yang pertama dicoba duluan, sisanya cadangan kalau penuh/gagal. */
+  private readonly models: string[];
   private readonly timeoutMs: number;
 
   constructor(config: ConfigService<Env, true>) {
     this.apiKey = config.get('OPENROUTER_API_KEY', { infer: true });
-    this.model = config.get('OPENROUTER_MODEL', { infer: true });
+    // OPENROUTER_MODEL boleh berisi beberapa model dipisah koma, mis. "model-a:free,model-b:free".
+    this.models = config
+      .get('OPENROUTER_MODEL', { infer: true })
+      .split(',')
+      .map((m) => m.trim())
+      .filter((m) => m !== '');
     this.timeoutMs = config.get('LLM_TIMEOUT_SECONDS', { infer: true }) * 1000;
   }
 
   get aktif(): boolean {
-    return this.apiKey !== '' && this.model !== '';
+    return this.apiKey !== '' && this.models.length > 0;
   }
 
   async tanya(pesan: PesanLlm[]): Promise<HasilLlm> {
@@ -59,11 +66,15 @@ export class OpenRouterClient {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          model: this.model,
+          // Satu model → "model". Lebih dari satu → "models": OpenRouter otomatis mencoba
+          // model berikutnya kalau model sebelumnya penuh (429) atau error.
+          ...(this.models.length === 1 ? { model: this.models[0] } : { models: this.models }),
           messages: pesan,
-          // ~3 karakter/token untuk bahasa Indonesia: 700 token memberi ruang untuk
-          // jawaban 1500 karakter; sisanya dipotong rapi oleh potong().
-          max_tokens: 700,
+          // ~3 karakter/token untuk bahasa Indonesia: jawaban 1500 karakter butuh ~500 token.
+          // Model "berpikir" seperti Nemotron ikut memakai jatah ini untuk reasoning
+          // (~100–400 token), jadi 1500 supaya jawabannya tidak terpotong/kosong.
+          // Kelebihan teks tetap dipotong rapi oleh potong().
+          max_tokens: 1500,
           temperature: 0.3,
         }),
         signal: AbortSignal.timeout(this.timeoutMs),
@@ -87,12 +98,25 @@ export class OpenRouterClient {
       return { ok: false, alasan: 'llm_gagal' };
     }
 
-    const body: unknown = await res.json().catch(() => null);
+    // Batas waktu juga berlaku saat membaca isi jawaban: OpenRouter bisa mengirim
+    // header lebih dulu lalu isi jawabannya menyusul (model yang lambat).
+    let body: unknown = null;
+    try {
+      body = await res.json();
+    } catch (err) {
+      if (err instanceof Error && err.name === 'TimeoutError') {
+        this.logger.warn(`OpenRouter melewati batas ${this.timeoutMs} ms (saat mengirim jawaban)`);
+        return { ok: false, alasan: 'timeout' };
+      }
+    }
     const parsed = jawabanSchema.safeParse(body);
     const teks = parsed.success ? parsed.data.choices[0].message.content?.trim() : undefined;
     if (!teks) {
       this.logger.warn('OpenRouter membalas tanpa isi jawaban');
       return { ok: false, alasan: 'llm_gagal' };
+    }
+    if (this.models.length > 1) {
+      this.logger.log(`OpenRouter: dijawab oleh ${parsed.data?.model ?? 'model tidak diketahui'}`);
     }
     return { ok: true, teks };
   }

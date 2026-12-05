@@ -77,8 +77,8 @@ Dibaca dan divalidasi saat start (`src/config/env.schema.ts`). Nilai yang salah,
 | `ML_TIMEOUT_SECONDS` | `60` | Batas waktu menunggu `/predict` dari ml-service |
 | `CORS_ORIGIN` | `http://localhost:5173` | Origin frontend yang boleh memanggil API (pisahkan dengan koma) |
 | `OPENROUTER_API_KEY` | kosong | API key OpenRouter. **Jangan di-commit, jangan dikirim ke frontend** |
-| `OPENROUTER_MODEL` | kosong | Nama model gratis OpenRouter (berakhiran `:free`) |
-| `LLM_TIMEOUT_SECONDS` | `15` | Batas waktu menunggu jawaban LLM |
+| `OPENROUTER_MODEL` | kosong | Nama model gratis OpenRouter (berakhiran `:free`). Boleh beberapa, dipisah koma: model pertama dicoba duluan, berikutnya cadangan otomatis kalau penuh/error. Yang disepakati tim: `google/gemma-4-31b-it:free,nvidia/nemotron-3-ultra-550b-a55b:free` |
+| `LLM_TIMEOUT_SECONDS` | `30` | Batas waktu menunggu jawaban LLM. Nemotron (cadangan) butuh 6–27 detik, jadi jangan diturunkan di bawah ~30 |
 
 `apps/api/.env` (kalau ada) menimpa nilai dari `.env` root.
 
