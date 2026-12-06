@@ -1,9 +1,7 @@
 import { z } from 'zod';
 
-/** Batas ukuran foto (keputusan tim: 15 MB). */
 export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 
-/** Nilai yang diterima, sama persis dengan data latih XGBoost (metadata_features.json). */
 export const SEX_VALUES = ['male', 'female', 'unknown'] as const;
 export const LOCALIZATION_VALUES = [
   'scalp',
@@ -23,15 +21,9 @@ export const LOCALIZATION_VALUES = [
   'unknown',
 ] as const;
 
-/** Isian form yang kosong ("") dianggap tidak diisi. */
 const emptyToUndefined = (v: unknown) =>
   typeof v === 'string' && v.trim() === '' ? undefined : v;
 
-/**
- * Metadata dari form website (multipart/form-data, jadi semuanya datang sebagai teks).
- * Semua opsional. Yang tidak diisi TIDAK diberi nilai default di sini: ml-service sendiri
- * yang memutuskan memakai fallback "EfficientNet saja" kalau metadata kosong.
- */
 export const predictBodySchema = z.object({
   age: z.preprocess(
     emptyToUndefined,
@@ -70,11 +62,6 @@ const STATUS_VALUES = [
 
 const kategoriSchema = z.enum(['ganas', 'jinak']);
 
-/**
- * Jawaban /predict yang dikirim ke frontend = field kontrak API + top_3_kelas + validasi_metadata
- * (keputusan tim). Field lain dari ml-service (detail_validasi_foto, waktu_ms, mode_inferensi,
- * metadata_terpakai, catatan_kelas_teratas) otomatis dibuang oleh z.object.
- */
 export const predictResponseSchema = z.object({
   status: z.enum(STATUS_VALUES),
   kelas_teratas: z.string().nullable(),

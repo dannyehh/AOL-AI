@@ -15,10 +15,6 @@ import { ChatService } from './chat.service.js';
 export class ChatController {
   constructor(private readonly chat: ChatService) {}
 
-  /**
-   * POST /chat (application/json): { hasil_skrining, pesan, riwayat? }
-   * Kegagalan LLM bukan error: tetap 200 dengan sumber "template".
-   */
   @Post()
   @HttpCode(HttpStatus.OK)
   @RateLimit(RATE_LIMIT_CHAT)

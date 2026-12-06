@@ -18,47 +18,34 @@ interface Props {
 
 const MOCK_STATUSES = Object.keys(STATUS_STYLE) as Status[];
 
-/**
- * "Lainnya" hanya untuk tampilan. Model cuma kenal 15 lokasi di metadata_features.json,
- * jadi yang dikirim ke /predict tetap "unknown"; teksnya cuma muncul di kotak Profil.
- */
 const LAINNYA = 'lainnya';
 type LocationChoice = Localization | '' | typeof LAINNYA;
 
-// HP: tinggi 40 px & teks 16 px (di bawah 16 px iPhone otomatis zoom saat input disentuh).
 const fieldCls =
   'w-full h-10 sm:h-9 px-3 rounded-xl bg-[#FBF7F0] border border-[#121216]/15 focus:border-[#121216] focus:bg-white text-base sm:text-sm text-[#121216] focus:outline-none transition';
 
-/** PAGE 2 (#page-2, 100vh): panel skrining kiri + chatbot kanan. */
 export default function Screening({ notifyToast }: Props) {
-  // --- foto ---
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
 
-  // --- form ---
   const [ageRaw, setAgeRaw] = useState('');
   const [localization, setLocalization] = useState<LocationChoice>('');
   const [locationOther, setLocationOther] = useState('');
   const [selectedSex, setSelectedSex] = useState<Sex | ''>('');
 
-  // --- hasil & chat ---
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<PredictResponse | null>(null);
   const [profil, setProfil] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  /** indeks pesan pertama yang terkait hasil terakhir (untuk riwayat /chat) */
   const [resultMsgStart, setResultMsgStart] = useState(0);
   const [typing, setTyping] = useState(false);
-  /** Panel chatbot baru muncul setelah hasil analisis pertama keluar. */
   const [chatOpen, setChatOpen] = useState(false);
-  /** Setelah tersedia, pengguna bisa menyembunyikan / memunculkan panel chatbot. */
   const [chatHidden, setChatHidden] = useState(false);
   const [mockStatus, setMockStatus] = useState<Status>('PERLU_PEMERIKSAAN');
 
-  // --- responsif ---
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const pageRef = useRef<HTMLElement>(null);
   const [page2InView, setPage2InView] = useState(false);
@@ -71,7 +58,6 @@ export default function Screening({ notifyToast }: Props) {
     return () => io.disconnect();
   }, []);
 
-  // HP/tablet: setelah hasil keluar, geser layar ke kartu hasil supaya langsung terbaca.
   useEffect(() => {
     if (!result || isDesktop) return;
     document.getElementById('inlineResultCard')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -180,7 +166,6 @@ export default function Screening({ notifyToast }: Props) {
     setLocalization('');
     setLocationOther('');
     setSelectedSex('');
-    // Reset = mulai skrining baru: chatbot disembunyikan lagi sampai ada hasil baru.
     setMessages([]);
     setResultMsgStart(0);
     setChatOpen(false);
@@ -192,7 +177,6 @@ export default function Screening({ notifyToast }: Props) {
     setMessages((m) => [...m, userMsg]);
     setTyping(true);
 
-    // Belum ada hasil valid -> jawaban edukasi lokal (kontrak /chat butuh hasil_skrining).
     if (!result || result.status === 'FOTO_TIDAK_VALID') {
       setTimeout(() => {
         setMessages((m) => [...m, { from: 'bot', text: buildConciseReply(text, file !== null) }]);
@@ -224,8 +208,6 @@ export default function Screening({ notifyToast }: Props) {
       ref={pageRef}
       className="page-2-bg relative w-full snap-start flex flex-col min-h-dvh lg:h-dvh lg:flex-row lg:overflow-hidden"
     >
-      {/* LEFT COLUMN — HEADER + COMPACT UPLOAD + 3 QUESTIONS + RESULT
-          HP/tablet: ikut scroll halaman biasa (tidak dipotong). Laptop: kolom setinggi layar. */}
       <div
         className={`flex-1 min-w-0 px-3 pt-4 sm:p-5 lg:p-6 flex flex-col justify-center lg:h-full lg:overflow-y-auto ${
           chatOpen && !isDesktop ? 'pb-28' : 'pb-4 sm:pb-5'
@@ -235,7 +217,6 @@ export default function Screening({ notifyToast }: Props) {
           aria-label="Form Skrining Kulit"
           className="glass-card rounded-3xl w-full max-w-[760px] mx-auto p-4 sm:p-5 flex flex-col justify-between gap-3"
         >
-          {/* Compact Top Header Bar */}
           <header className="h-12 flex items-center justify-between flex-shrink-0 border-b border-[#121216]/10 pb-2">
             <div className="flex items-center gap-2.5">
               <MiniLogo />
@@ -249,7 +230,6 @@ export default function Screening({ notifyToast }: Props) {
           </header>
 
           <div className="space-y-3 flex-shrink-0">
-            {/* 1. COMPACT ICON-BASED PHOTO UPLOAD BAR */}
             <div
               id="compactUploadBar"
               onDragOver={handleBarDragOver}
@@ -315,7 +295,6 @@ export default function Screening({ notifyToast }: Props) {
                 )}
               </div>
 
-              {/* HP: dua tombol di baris sendiri, lebar penuh. sm+: di kanan seperti desain asli. */}
               <div className="grid grid-cols-2 sm:flex items-center gap-1.5 flex-shrink-0 w-full sm:w-auto">
                 <button
                   type="button"
@@ -347,7 +326,6 @@ export default function Screening({ notifyToast }: Props) {
               </div>
             </div>
 
-            {/* 2. THREE CONCISE INPUT QUESTIONS */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               <div>
                 <label htmlFor="ageInput" className="block text-xs font-bold text-[#121216] mb-1">
@@ -442,7 +420,6 @@ export default function Screening({ notifyToast }: Props) {
               </div>
             </div>
 
-            {/* 3. PRIMARY CTA BUTTON + Reset */}
             <div className="flex items-center gap-2 pt-0.5">
               <button
                 id="analyzedNowBtn"
@@ -487,13 +464,10 @@ export default function Screening({ notifyToast }: Props) {
             )}
           </div>
 
-          {/* 4. COMPACT SCREENING RESULT CARD */}
           {result && <ResultCard result={result} profil={profil} />}
         </section>
       </div>
 
-      {/* RIGHT COLUMN — CHATBOT */}
-      {/* HP/tablet: panel bawah & tombol mengambang hanya tampil selama halaman skrining terlihat */}
       {chatOpen && !chatHidden && (isDesktop || page2InView) && (
         <ChatPanel
           variant={isDesktop ? 'side' : 'sheet'}

@@ -1,10 +1,5 @@
 import type { ChatResponse, PredictResponse, Status } from '../types/api';
 
-// JSON CONTOH untuk mengembangkan UI sebelum apps/api siap.
-// Angka di sini dibuat manual, BUKAN hasil model. Teks saran & disclaimer
-// disalin dari triage.py / pipeline.py supaya tampilannya mirip aslinya.
-// Angka dipilih supaya konsisten dengan ambang di triage_config.json.
-
 const DISCLAIMER = 'Alat bantu skrining, bukan diagnosis. Konsultasikan dengan dokter.';
 const VERSI = 'mock-contoh';
 
@@ -76,11 +71,6 @@ export const MOCK_PREDICT: Record<Status, PredictResponse> = {
   },
 };
 
-/**
- * Jawaban cadangan per status. Dipakai di mode mock, dan kalau apps/api
- * tidak bisa dihubungi sama sekali. (Kalau LLM gagal, apps/api sendiri
- * yang mengembalikan template dengan sumber "template".)
- */
 export const TEMPLATE_CHAT: Record<Status, string> = {
   RISIKO_TINGGI:
     'Hasil skrining menunjukkan risiko tinggi. Ini belum diagnosis, tapi sebaiknya segera periksakan lesi ke dokter spesialis kulit. Bawa foto dan catat sejak kapan lesi muncul serta perubahan yang kamu lihat.',

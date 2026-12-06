@@ -1,8 +1,3 @@
-/**
- * Mengenali format gambar dari isi file (beberapa byte pertama, "magic bytes"),
- * bukan dari nama file atau header Content-Type. Keduanya bisa dipalsukan:
- * file .txt yang diganti namanya jadi .jpg tetap ketahuan di sini.
- */
 export type ImageType = 'jpeg' | 'png';
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];

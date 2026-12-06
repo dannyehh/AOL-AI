@@ -12,8 +12,6 @@ import { PredictModule } from './predict/predict.module.js';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      // .env utama ada di root repo (satu file untuk web, api, ml-service).
-      // apps/api/.env (kalau ada) menimpa nilai root.
       envFilePath: ['.env', '../../.env'],
       validate: validateEnv,
     }),
@@ -22,10 +20,7 @@ import { PredictModule } from './predict/predict.module.js';
     ChatModule,
   ],
   providers: [
-    // Rate limit per IP ke SEMUA endpoint (batas di config/rate-limit.ts);
-    // endpoint tertentu bisa mengatur (@RateLimit) atau melewatinya (@SkipRateLimit).
     { provide: APP_GUARD, useClass: RateLimitGuard },
-    // Semua error diseragamkan jadi { statusCode, error, message, detail }.
     { provide: APP_FILTER, useClass: HttpErrorFilter },
   ],
 })

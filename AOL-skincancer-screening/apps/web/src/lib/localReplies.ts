@@ -1,11 +1,6 @@
 import { KEYAKINAN_LABEL, STATUS_STYLE } from '../constants/status';
 import type { PredictResponse } from '../types/api';
 
-// Jawaban edukasi umum (rule-based, tanpa LLM), turunan buildConciseReply() di HTML asli.
-// Dipakai SEBELUM ada hasil skrining, karena kontrak /chat mewajibkan hasil_skrining.
-// Skor piksel palsu dari versi HTML sudah dibuang.
-// Format: **tebal** dirender tebal oleh ChatPanel (tanpa innerHTML).
-
 export function buildConciseReply(question: string, hasFoto: boolean): string {
   const q = question.toLowerCase();
 
@@ -32,7 +27,6 @@ export function buildConciseReply(question: string, hasFoto: boolean): string {
   }`;
 }
 
-/** Pesan ringkasan otomatis setelah hasil keluar (dibuat dari JSON /predict, bukan LLM). */
 export function buildSummaryMessage(res: PredictResponse, profil: string): string {
   const label = STATUS_STYLE[res.status].label;
   if (res.status === 'FOTO_TIDAK_VALID') {

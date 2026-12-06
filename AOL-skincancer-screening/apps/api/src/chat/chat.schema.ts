@@ -1,9 +1,7 @@
 import { z } from 'zod';
 import { predictResponseSchema } from '../predict/predict.schema.js';
 
-/** Request POST /chat (kontrak versi 1, docs/architecture.md). */
 export const chatRequestSchema = z.object({
-  // Divalidasi ulang dengan skema yang sama dengan jawaban /predict.
   hasil_skrining: predictResponseSchema,
   pesan: z
     .string({ error: 'pesan wajib diisi' })
@@ -19,7 +17,6 @@ export const chatRequestSchema = z.object({
         isi: z.string().max(1000, { error: 'isi riwayat maksimal 1000 karakter' }),
       }),
     )
-    // Batas longgar untuk mencegah body raksasa; yang dipakai hanya 10 terakhir.
     .max(50, { error: 'riwayat terlalu panjang' })
     .default([]),
 });

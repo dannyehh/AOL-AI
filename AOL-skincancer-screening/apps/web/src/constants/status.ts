@@ -1,13 +1,9 @@
 import type { Kelas, Status, TingkatKeyakinan } from '../types/api';
 
-// Gaya badge & bar mengikuti HTML asli (rose / amber / emerald), ditambah abu-abu
-// untuk FOTO_TIDAK_VALID sesuai docs/architecture.md "Tampilan di frontend".
-
 export interface StatusStyle {
   label: string;
   badge: string;
   bar: string;
-  /** warna teks angka persen, senada dengan bar */
   text: string;
 }
 
@@ -46,10 +42,6 @@ export const STATUS_STYLE: Record<Status, StatusStyle> = {
   },
 };
 
-/**
- * tingkat_keyakinan = seberapa yakin sistem pada jenis lesi teratas.
- * Bukan peluang kanker, jadi labelnya dibuat eksplisit soal "sistem".
- */
 export const KEYAKINAN_LABEL: Record<TingkatKeyakinan, string> = {
   tinggi: 'Sistem yakin',
   sedang: 'Sistem cukup yakin',
@@ -59,7 +51,6 @@ export const KEYAKINAN_LABEL: Record<TingkatKeyakinan, string> = {
 export const KEYAKINAN_INFO =
   'Seberapa yakin sistem dalam mengenali jenis lesi pada foto. Ini bukan peluang kanker.';
 
-/** Sama dengan CLASS_NAMES_ID di pipeline.py. */
 export const NAMA_KELAS: Record<Kelas, string> = {
   akiec: 'Keratosis aktinik / karsinoma intraepitel',
   bcc: 'Karsinoma sel basal',
@@ -70,7 +61,6 @@ export const NAMA_KELAS: Record<Kelas, string> = {
   vasc: 'Lesi vaskular',
 };
 
-/** Kode alasan dari photo_gate.py / triage.py. Kode yang tidak dikenal ditampilkan apa adanya. */
 export const ALASAN_TIDAK_VALID: Record<string, string> = {
   blur: 'Foto terlalu buram',
   terlalu_gelap: 'Foto terlalu gelap',

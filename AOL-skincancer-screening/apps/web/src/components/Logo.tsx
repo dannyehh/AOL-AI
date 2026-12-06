@@ -1,6 +1,3 @@
-// SVG logo disalin apa adanya dari skinsight_ai_skin_screening_web_app.html.
-
-/** Logo besar halaman 1: bracket scanner + pita hitam + halo krem. */
 export function HeroLogo() {
   return (
     <svg
@@ -47,7 +44,6 @@ export function HeroLogo() {
   );
 }
 
-/** Logo kecil di header panel skrining. */
 export function MiniLogo() {
   return (
     <svg className="w-7 h-7" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -60,7 +56,6 @@ export function MiniLogo() {
   );
 }
 
-/** Avatar pita di header chatbot. */
 export function RibbonIcon() {
   return (
     <svg className="w-4 h-4" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -88,7 +83,6 @@ function RibbonPaths({ strokeWidth }: { strokeWidth: string }) {
   );
 }
 
-/** Wordmark: 'Skin' hitam, 'Sight' bronze. */
 export function Wordmark() {
   return (
     <>

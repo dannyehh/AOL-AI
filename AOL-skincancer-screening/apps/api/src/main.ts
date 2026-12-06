@@ -15,7 +15,7 @@ async function bootstrap() {
       .map((o) => o.trim()),
   });
 
-  const port = config.get('API_PORT', { infer: true });
+  const port = Number(process.env.PORT) || config.get('API_PORT', { infer: true });
   await app.listen(port);
   Logger.log(`API gateway jalan di http://localhost:${port}`, 'Bootstrap');
 }

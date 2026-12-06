@@ -1,8 +1,5 @@
 import type { Localization, Sex } from '../types/api';
 
-// Nilai yang dikirim harus sama persis dengan metadata_features.json
-// (tabel "Form metadata di website" di docs/architecture.md).
-
 export const SEX_OPTIONS: { value: Sex; label: string }[] = [
   { value: 'male', label: 'Laki-laki' },
   { value: 'female', label: 'Perempuan' },
@@ -52,7 +49,6 @@ export const LOCATION_LABEL: Record<Localization, string> = Object.fromEntries([
 export const AGE_MIN = 0;
 export const AGE_MAX = 100;
 
-/** Batas di sisi browser saja. Validasi sebenarnya tetap di apps/api. */
 export const MAX_FILE_MB = 10;
 export const ACCEPTED_TYPES = ['image/jpeg', 'image/png'];
 

@@ -14,11 +14,11 @@ import numpy as np
 
 @dataclass(frozen=True)
 class HairRemovalConfig:
-    kernel_ratio: float = 0.033    # kernel black-hat ~ 3,3% sisi terpendek (15 px pada 450 px)
-    threshold: int = 10            # kepekaan: makin kecil makin banyak yang dianggap rambut
+    kernel_ratio: float = 0.033
+    threshold: int = 10
     inpaint_radius: int = 3
-    dilate_px: int = 1             # lebarkan mask supaya tepi rambut ikut terisi
-    max_mask_ratio: float = 0.15   # mask lebih besar dari ini dicurigai salah deteksi, foto dibiarkan
+    dilate_px: int = 1
+    max_mask_ratio: float = 0.15
 
 
 def hair_removal_enabled() -> bool:

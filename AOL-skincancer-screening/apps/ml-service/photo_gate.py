@@ -76,7 +76,6 @@ def open_image_rgb(src):
             raise ValueError(f"Format gambar tidak dapat didekode: {dec_exc}") from dec_exc
 
 
-# Prompt ensemble untuk 3 kategori CLIP (max similarity per kategori)
 CLIP_PROMPTS = {
     "lesi_kulit": [
         "a close-up dermatology photo of a skin lesion, mole, nevus, or pigmented spot on skin",
@@ -125,7 +124,7 @@ class PhotoGate:
         self._loaded = False
         self._model = None
         self._preprocess = None
-        self._cat_prompt_embs = {}  # {cat: tensor (N_prompts, D)}
+        self._cat_prompt_embs = {}
         self._cat_order = ["lesi_kulit", "kulit_polos", "bukan_kulit"]
 
     def load(self):
@@ -182,7 +181,6 @@ class PhotoGate:
         arr = np.asarray(pil_rgb, dtype=np.uint8)
         stats = self._basic_stats(arr)
 
-        # Lapis 1: cek ukuran, kecerahan, blur (triage.cek_kualitas_foto)
         basic_ok, basic_reason = cek_kualitas_foto(arr)
         if not basic_ok:
             return {
@@ -208,7 +206,6 @@ class PhotoGate:
                 "clip": {"aktif": False},
             }
 
-        # Lapis 2: CLIP 3-kategori transparan
         import torch
 
         if not self._loaded:
@@ -244,7 +241,6 @@ class PhotoGate:
             "max_bukan_kulit_prob": self.max_bukan_kulit_prob,
         }
 
-        # Keputusan transparan 3 kategori
         if p_bukan >= self.max_bukan_kulit_prob or (top_cat == "bukan_kulit" and p_lesi < self.min_lesi_prob):
             alasan = "bukan_foto_kulit"
             penjelasan = (

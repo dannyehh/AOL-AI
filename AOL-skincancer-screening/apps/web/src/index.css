@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* Port dari skinsight_ai_skin_screening_web_app.html (tailwind.config + <style>). */
 @theme {
   --font-sans: "Plus Jakarta Sans", sans-serif;
   --color-obsidian: #121216;
@@ -11,13 +10,8 @@
   --color-cream-bronze: #b58143;
 }
 
-/* =====================================================================
-   BASE LIGHT THEME, VIEWPORT SNAP & LUMINOUS WHITE-IVORY-CREAM GRADIENTS
-   ===================================================================== */
 html {
   scroll-behavior: smooth;
-  /* HP/tablet: halaman skrining bisa lebih tinggi dari layar, jadi snap "proximity"
-     supaya scroll tidak tertarik paksa. Laptop/PC: "mandatory" seperti desain asli. */
   scroll-snap-type: y proximity;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -39,17 +33,14 @@ body {
   color: #121216;
 }
 
-/* Page 1 bright luminous radial gradient */
 .page-1-bg {
   background: radial-gradient(circle at 50% 42%, #ffffff 0%, #faf3e8 50%, #efe0c9 100%);
 }
 
-/* Page 2 bright angled cream-ivory gradient */
 .page-2-bg {
   background: linear-gradient(145deg, #ffffff 0%, #faf4eb 55%, #f2e4ce 100%);
 }
 
-/* Soft ambient glow pulse behind the black skin cancer ribbon */
 @keyframes haloBreathe {
   0%,
   100% {
@@ -68,7 +59,6 @@ body {
   animation: haloBreathe 4.2s ease-in-out infinite;
 }
 
-/* Crisp frosted white cards for light mode */
 .glass-card {
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(18, 18, 22, 0.1);
@@ -77,14 +67,12 @@ body {
   box-shadow: 0 20px 44px -16px rgba(18, 18, 22, 0.08);
 }
 
-/* Tall upright portrait chatbot sidebar surface ('berdiri') */
 .chatbot-pillar {
   background: #ffffff;
   border-left: 1px solid rgba(18, 18, 22, 0.1);
   box-shadow: -8px 0 32px -12px rgba(18, 18, 22, 0.08);
 }
 
-/* Smooth reveal for result card */
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
@@ -100,7 +88,6 @@ body {
   animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Typing indicator bounce */
 @keyframes typingBounce {
   0%,
   80%,
@@ -124,7 +111,6 @@ body {
   animation: typingBounce 1.1s infinite 0.36s;
 }
 
-/* Minimal custom scrollbar for bright theme */
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;

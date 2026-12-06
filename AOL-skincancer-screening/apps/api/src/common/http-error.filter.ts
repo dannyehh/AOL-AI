@@ -9,21 +9,13 @@ import {
 import type { Response } from 'express';
 import { STATUS_CODES } from 'node:http';
 
-/** Bentuk SEMUA error dari apps/api (kontrak: docs/architecture.md, "Format error"). */
 export interface ErrorBody {
   statusCode: number;
-  /** Nama status HTTP standar, mis. "Bad Request". */
   error: string;
-  /** Selalu satu teks bahasa Indonesia, siap ditampilkan ke pengguna. */
   message: string;
-  /** Rincian per isian yang salah (untuk error validasi). Selalu ada, boleh kosong. */
   detail: string[];
 }
 
-/**
- * Pesan untuk error upload dari multer, berdasarkan KODE error-nya
- * (teks pesan multer bisa berubah antar versi, kodenya tidak).
- */
 const PESAN_MULTER: Record<string, string> = {
   LIMIT_FILE_SIZE: 'Ukuran foto maksimal 15 MB.',
   LIMIT_FILE_COUNT: 'Hanya boleh mengirim satu foto.',
@@ -31,7 +23,6 @@ const PESAN_MULTER: Record<string, string> = {
   LIMIT_FIELD_COUNT: 'Terlalu banyak isian dalam permintaan.',
 };
 
-/** Pesan cadangan per kode status, untuk error dari library yang tidak dikenali. */
 const PESAN_UMUM: Partial<Record<number, string>> = {
   [HttpStatus.BAD_REQUEST]: 'Format permintaan tidak valid.',
   [HttpStatus.NOT_FOUND]: 'Alamat tidak ditemukan.',
@@ -40,11 +31,6 @@ const PESAN_UMUM: Partial<Record<number, string>> = {
   [HttpStatus.INTERNAL_SERVER_ERROR]: 'Terjadi kesalahan pada server.',
 };
 
-/**
- * Menyeragamkan semua error jadi { statusCode, error, message, detail }.
- * Tanpa filter ini, NestJS kadang mengirim message berupa teks, kadang daftar,
- * dan error dari library (upload, JSON rusak) tetap berbahasa Inggris.
- */
 @Catch()
 export class HttpErrorFilter implements ExceptionFilter {
   private readonly logger = new Logger(HttpErrorFilter.name);
@@ -57,7 +43,6 @@ export class HttpErrorFilter implements ExceptionFilter {
 
   private toBody(exception: unknown): ErrorBody {
     if (!(exception instanceof HttpException)) {
-      // Error tak terduga: detail hanya ke log server, tidak pernah ke pengguna.
       this.logger.error(
         'Error tak terduga',
         exception instanceof Error ? exception.stack : String(exception),
@@ -67,16 +52,12 @@ export class HttpErrorFilter implements ExceptionFilter {
 
     const statusCode = exception.getStatus();
 
-    // HttpException yang membawa `cause` berasal dari library (multer, body-parser);
-    // pesannya bahasa Inggris dan bisa memuat detail teknis, jadi diganti.
     if (exception.cause !== undefined) {
       return buat(statusCode, pesanLibrary(exception.cause, statusCode), []);
     }
 
-    // Selain itu, pesan dibuat sendiri di apps/api (sudah bahasa Indonesia).
     const raw = ambilMessage(exception.getResponse());
     if (Array.isArray(raw)) {
-      // Daftar pesan = error validasi isian (dari controller /predict dan /chat).
       return buat(statusCode, 'Isian tidak valid.', raw.map(String));
     }
     if (typeof raw === 'string' && raw !== '') {

@@ -4,11 +4,9 @@ import { canvasToFile, drawSyntheticLesion } from '../lib/syntheticLesion';
 interface Props {
   open: boolean;
   onClose: () => void;
-  /** isSimulation = true kalau foto diambil dari viewfinder simulasi */
   onCapture: (file: File, isSimulation: boolean) => void;
 }
 
-/** #cameraModal dari HTML asli: kamera sungguhan, atau viewfinder simulasi kalau kamera tidak tersedia. */
 export default function CameraModal({ open, onClose, onCapture }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const simCanvasRef = useRef<HTMLCanvasElement>(null);

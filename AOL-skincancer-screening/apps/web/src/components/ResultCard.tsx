@@ -3,13 +3,11 @@ import { KELAS, type PredictResponse } from '../types/api';
 
 interface Props {
   result: PredictResponse;
-  /** mis. "35 th · Wajah" */
   profil: string;
 }
 
 const pct = (p: number) => `${Math.round(p * 100)}%`;
 
-/** #inlineResultCard dari HTML asli, diisi dari JSON /predict. */
 export default function ResultCard({ result, profil }: Props) {
   const style = STATUS_STYLE[result.status];
   const invalid = result.status === 'FOTO_TIDAK_VALID';
@@ -20,9 +18,7 @@ export default function ResultCard({ result, profil }: Props) {
     .sort((a, b) => b.p - a.p);
 
   return (
-    // scroll-mb: di HP, scroll otomatis berhenti di atas panel chat yang ciut (84 px)
     <div id="inlineResultCard" className="result-reveal scroll-mb-28 lg:scroll-mb-0 rounded-2xl bg-[#FBF7F0] border border-[#E6C79C] p-3 space-y-2 flex-shrink-0">
-      {/* Top Row: Status Badge + tingkat keyakinan */}
       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 min-w-0">
         <span id="resultStatusBadge" className={`${style.badge} whitespace-nowrap`}>
           {style.label}
@@ -34,7 +30,6 @@ export default function ResultCard({ result, profil }: Props) {
         )}
       </div>
 
-      {/* Indikator risiko ganas: bar warna status + angka persen tepat di sebelahnya */}
       {!invalid && result.risiko_ganas !== null && (
         <div className="flex items-center gap-2.5">
           <span className="text-[11px] font-semibold text-[#5C574F] flex-shrink-0">Risiko ganas</span>
@@ -51,7 +46,6 @@ export default function ResultCard({ result, profil }: Props) {
         </div>
       )}
 
-      {/* Stat Boxes */}
       <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2">
         <div className="rounded-xl bg-white border border-[#121216]/10 px-2.5 py-1.5">
           <p className="text-[10px] font-medium text-[#6C665C]">{invalid ? 'Alasan' : 'Indikasi'}</p>
@@ -69,7 +63,6 @@ export default function ResultCard({ result, profil }: Props) {
         </div>
       </div>
 
-      {/* Saran template dari /predict (selalu tampil) */}
       <p className="text-[11px] text-[#121216] leading-snug">{result.saran}</p>
 
       {!invalid && probs.length > 0 && (
@@ -89,7 +82,6 @@ export default function ResultCard({ result, profil }: Props) {
         </details>
       )}
 
-      {/* Concise Disclaimer Note */}
       <p className="text-[10px] text-[#5C574F] leading-tight">{result.disclaimer}</p>
     </div>
   );

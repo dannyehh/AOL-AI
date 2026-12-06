@@ -1,6 +1,5 @@
 import { HeroLogo, Wordmark } from '../components/Logo';
 
-/** PAGE 1 (#page-1, 100vh): logo & slogan. */
 export default function Hero({ onStart }: { onStart: () => void }) {
   return (
     <section

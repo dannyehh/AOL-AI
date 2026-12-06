@@ -62,9 +62,6 @@ class Orchestrator:
         rng = cfg.get("metadata_validation", {}).get("age_valid_range", [0.0, 120.0])
         self.age_min, self.age_max = float(rng[0]), float(rng[1])
 
-    # ------------------------------------------------------------------
-    # Validasi metadata -> vektor 19 kolom untuk XGBoost / keputusan fallback
-    # ------------------------------------------------------------------
     def validate_and_encode_metadata(self, metadata, strict_fallback=False):
         """Return dict: use_fallback_lr7, feature_vector (1, 19) atau None, sanitized, warnings.
 
@@ -134,9 +131,6 @@ class Orchestrator:
                 vec[0, j] = 1.0
         return {"use_fallback_lr7": False, "feature_vector": vec, "sanitized": sanitized, "warnings": warns}
 
-    # ------------------------------------------------------------------
-    # Inferensi Logistic Regression
-    # ------------------------------------------------------------------
     def predict_proba(self, effnet_logits_5fold, xgb_probs_5fold=None):
         """effnet_logits_5fold: (n_fold, 7) logit dari 5 model EfficientNet.
         xgb_probs_5fold   : (n_fold, 7) probabilitas dari 5 model XGBoost, atau None -> fallback LR 7f.

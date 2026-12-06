@@ -41,7 +41,6 @@ class ScreeningPipeline:
             foto_valid=None, alasan_tidak_valid=None, metadata_warnings=None):
         versi = self.orchestrator.versi_model
 
-        # TAHAP 1: gerbang foto
         if foto_valid is None and image_rgb is not None:
             foto_valid, alasan_tidak_valid = cek_kualitas_foto(image_rgb)
         if foto_valid is False:
@@ -64,13 +63,11 @@ class ScreeningPipeline:
                 "versi_model": versi,
             }
 
-        # TAHAP 3: orchestrator -> 7 probabilitas
         orch = self.orchestrator.predict_proba(effnet_logits_5fold, xgb_probs_5fold)
         probs, mode = orch["probs"], orch["mode_inferensi"]
         classes = orch["class_order"]
         mal = self.orchestrator.malignant_classes
 
-        # TAHAP 4: standar if/else
         t = self.triage.decide(probs, mode, malignant_classes=mal)
 
         order = np.argsort(-probs)

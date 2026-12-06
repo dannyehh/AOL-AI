@@ -11,7 +11,6 @@ describe('Rate limit (e2e)', () => {
   let app: INestApplication;
 
   beforeEach(async () => {
-    // App baru per tes supaya hitungan rate limit mulai dari nol.
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(MlServiceClient)
       .useValue({

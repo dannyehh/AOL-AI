@@ -22,11 +22,9 @@ export default function App() {
       <Hero onStart={() => scrollToSection('page-2')} />
       <Screening notifyToast={notifyToast} />
 
-      {/* TOAST NOTIFICATION BANNER */}
       <div
         id="toastNotice"
         role="status"
-        // HP: di atas layar supaya tidak tertutup panel chat; sm+: kiri bawah seperti desain asli.
         className={`pointer-events-none fixed top-4 inset-x-4 sm:top-auto sm:inset-x-auto sm:bottom-5 sm:left-5 z-50 flex justify-center sm:block transition-all duration-300 ${
           toast ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
         }`}

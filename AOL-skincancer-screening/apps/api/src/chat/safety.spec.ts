@@ -23,7 +23,6 @@ describe('adaTandaBahaya', () => {
     'Ini bahaya nggak?',
     'Apa itu nevus?',
     'Harus ke dokter apa?',
-    // jawaban atas pertanyaan pendamping chatbot (system prompt aturan 7)
     'sudah 2 tahun, tidak gatal dan ga berdarah',
     'nggak terlalu gatal sih',
     'belum pernah berdarah, juga tidak nyeri',
@@ -62,7 +61,6 @@ describe('cariKontradiksi', () => {
   it.each([
     ['RISIKO_TINGGI', 'Hasilnya menunjukkan risiko tinggi. Segera periksakan ke dokter spesialis kulit.'],
     ['RISIKO_TINGGI', 'Untuk lebih aman, segera periksakan ke dokter.'],
-    // kalimat penenang yang disarankan system prompt aturan 9 tidak boleh tertangkap
     [
       'RISIKO_TINGGI',
       'Wajar merasa cemas. Memeriksakan lebih awal adalah langkah yang baik, jadi segera ke dokter spesialis kulit ya.',

@@ -3,7 +3,6 @@ import { MOCK_PREDICT, mockChat } from './mock';
 
 const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 
-/** Default true selama apps/api belum ada. Set VITE_USE_MOCK=false di .env untuk API sungguhan. */
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false';
 
 export class ApiError extends Error {
@@ -31,7 +30,6 @@ async function readError(res: Response): Promise<ApiError> {
       detail = Array.isArray(m) ? m.join(', ') : typeof m === 'string' ? m : '';
     }
   } catch {
-    /* body bukan JSON */
   }
   if (res.status === 400) {
     return new ApiError(detail || 'Data yang dikirim tidak valid.', 400);
@@ -39,10 +37,6 @@ async function readError(res: Response): Promise<ApiError> {
   return new ApiError(detail || `Server mengembalikan error ${res.status}.`, res.status);
 }
 
-/**
- * POST /predict (multipart/form-data).
- * @param mockStatus hanya dipakai di mode mock, untuk memilih contoh hasil.
- */
 export async function predict(req: PredictRequest, mockStatus: Status = 'RISIKO_RENDAH'): Promise<PredictResponse> {
   if (USE_MOCK) {
     await wait(900);
@@ -65,7 +59,6 @@ export async function predict(req: PredictRequest, mockStatus: Status = 'RISIKO_
   return (await res.json()) as PredictResponse;
 }
 
-/** POST /chat. Riwayat otomatis dipotong ke 10 pesan terakhir sesuai kontrak. */
 export async function chat(req: ChatRequest): Promise<ChatResponse> {
   const body: ChatRequest = {
     ...req,

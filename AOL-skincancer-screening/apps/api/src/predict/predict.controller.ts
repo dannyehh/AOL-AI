@@ -25,17 +25,11 @@ const MIME_BY_TYPE = { jpeg: 'image/jpeg', png: 'image/png' } as const;
 export class PredictController {
   constructor(private readonly mlService: MlServiceClient) {}
 
-  /**
-   * POST /predict (multipart/form-data): image (wajib), age?, sex?, localization?
-   * Urutan pemeriksaan: ukuran file → ada file? → benar JPG/PNG? → metadata valid? → ml-service.
-   */
   @Post()
   @HttpCode(HttpStatus.OK)
   @RateLimit(RATE_LIMIT_PREDICT)
   @UseInterceptors(
     FileInterceptor('image', {
-      // Foto disimpan di memori (tidak pernah ditulis ke disk) dan dibatasi 15 MB.
-      // Lewat batas → 413 Payload Too Large.
       limits: { fileSize: MAX_IMAGE_BYTES, files: 1, fields: 10 },
     }),
   )
@@ -60,7 +54,6 @@ export class PredictController {
     return this.mlService.predict(
       {
         buffer: file.buffer,
-        // Pakai tipe hasil deteksi isi file, bukan klaim dari browser.
         mimetype: MIME_BY_TYPE[type],
         originalname: file.originalname,
       },

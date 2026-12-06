@@ -15,16 +15,13 @@ import {
   type PredictResponse,
 } from '../predict/predict.schema.js';
 
-/** Bagian dari respons GET /health ml-service yang kita pakai. Field lain diabaikan. */
 const mlHealthSchema = z.object({
   ready: z.boolean(),
   versi_model: z.string().optional(),
 });
 
 export interface MlHealth {
-  /** ml-service bisa dihubungi dan membalas. */
   terhubung: boolean;
-  /** Semua model sudah dimuat dan siap menerima /predict. */
   siap: boolean;
   versi_model: string | null;
 }
@@ -35,10 +32,6 @@ export interface ImageUpload {
   originalname: string;
 }
 
-/**
- * Satu-satunya tempat apps/api berbicara ke apps/ml-service (Python, FastAPI).
- * Komunikasi murni HTTP.
- */
 @Injectable()
 export class MlServiceClient {
   private readonly logger = new Logger(MlServiceClient.name);
@@ -84,10 +77,6 @@ export class MlServiceClient {
     };
   }
 
-  /**
-   * Meneruskan foto + metadata ke ml-service dan mengembalikan hasil skrining
-   * yang sudah divalidasi dan disaring sesuai kontrak.
-   */
   async predict(image: ImageUpload, meta: PredictBody): Promise<PredictResponse> {
     const form = new FormData();
     form.append(
@@ -95,7 +84,6 @@ export class MlServiceClient {
       new Blob([new Uint8Array(image.buffer)], { type: image.mimetype }),
       image.originalname || 'foto',
     );
-    // Hanya isian yang benar-benar diisi pengguna yang diteruskan.
     if (meta.age !== undefined) form.append('age', String(meta.age));
     if (meta.sex !== undefined) form.append('sex', meta.sex);
     if (meta.localization !== undefined) form.append('localization', meta.localization);
@@ -123,8 +111,6 @@ export class MlServiceClient {
     const body: unknown = await res.json().catch(() => null);
 
     if (res.status === 400) {
-      // ml-service menolak file (mis. gambar rusak). Detail aslinya hanya dicatat di log,
-      // karena bisa berisi pesan error internal Python.
       this.logger.warn(`ml-service menolak foto: ${JSON.stringify(body)}`);
       throw new BadRequestException('File foto rusak atau tidak bisa dibaca.');
     }
@@ -143,7 +129,6 @@ export class MlServiceClient {
       throw new BadGatewayException('Terjadi kesalahan pada layanan analisis.');
     }
 
-    // Log tanpa data pribadi: hanya status dan versi model.
     this.logger.log(
       `predict selesai: status=${parsed.data.status} versi_model=${parsed.data.versi_model}`,
     );
@@ -153,7 +138,6 @@ export class MlServiceClient {
 
 function errMessage(err: unknown): string {
   if (err instanceof Error) {
-    // fetch membungkus error jaringan asli (mis. ECONNREFUSED) di err.cause
     const cause = (err as { cause?: unknown }).cause;
     return cause instanceof Error ? `${err.message} (${cause.message})` : err.message;
   }

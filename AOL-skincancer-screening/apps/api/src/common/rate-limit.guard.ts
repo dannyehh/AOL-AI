@@ -10,35 +10,22 @@ import { Reflector } from '@nestjs/core';
 import type { Request, Response } from 'express';
 import { PESAN_RATE_LIMIT, RATE_LIMIT_DEFAULT } from '../config/rate-limit.js';
 
-/**
- * Rate limit per IP, dicatat di memori server (hilang kalau server restart; cukup untuk prototipe).
- *
- * Pengganti @nestjs/throttler: paket itu masih CommonJS dan memuat @nestjs/common 12 (ESM-only)
- * lewat require(). Node 24 di laptop bisa, tetapi runtime Vercel menolaknya (ERR_REQUIRE_ESM),
- * sehingga seluruh API gagal start.
- */
 export interface RateLimitConfig {
-  /** Panjang jendela waktu, dalam milidetik. */
   ttl: number;
-  /** Jumlah request maksimal per IP dalam satu jendela. */
   limit: number;
 }
 
 const KEY_LIMIT = 'rate_limit:config';
 const KEY_SKIP = 'rate_limit:skip';
 
-/** Atur batas khusus untuk satu endpoint atau controller. */
 export const RateLimit = (config: RateLimitConfig) => SetMetadata(KEY_LIMIT, config);
 
-/** Lewati rate limit untuk satu endpoint atau controller. */
 export const SkipRateLimit = () => SetMetadata(KEY_SKIP, true);
 
-/** Kalau catatan sebanyak ini, catatan yang sudah kedaluwarsa dibersihkan. */
 const BATAS_CATATAN = 10_000;
 
 @Injectable()
 export class RateLimitGuard implements CanActivate {
-  /** kunci (endpoint + IP) → jumlah request dan kapan jendelanya selesai. */
   private readonly catatan = new Map<string, { jumlah: number; selesai: number }>();
 
   constructor(private readonly reflector: Reflector) {}

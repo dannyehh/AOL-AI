@@ -139,7 +139,6 @@ async def predict(
     except (ValueError, OSError) as exc:
         raise HTTPException(status_code=400, detail=f"File bukan gambar yang valid: {exc}")
 
-    # TAHAP 1: Gerbang kualitas foto + CLIP 3-kategori transparan
     t0 = time.perf_counter()
     gate = photo_gate.check(pil_img, use_clip=use_clip)
     gate_ms = round((time.perf_counter() - t0) * 1000, 1)
@@ -162,12 +161,10 @@ async def predict(
         }
         return JSONResponse(result)
 
-    # TAHAP 2A: EfficientNet-B2 (5 fold)
     t1 = time.perf_counter()
     eff_logits = base_models.predict_effnet_5fold(pil_img)
     eff_ms = round((time.perf_counter() - t1) * 1000, 1)
 
-    # TAHAP 2B: Validasi metadata + XGBoost (5 fold) atau otomatis Fallback LR 7f
     t2 = time.perf_counter()
     has_any_param = any(v is not None and str(v).strip() != "" for v in (age, sex, localization))
     meta_payload = {"age": age, "sex": sex, "localization": localization} if has_any_param else None
@@ -180,7 +177,6 @@ async def predict(
         xgb_probs = base_models.predict_xgb_5fold(meta_res["feature_vector"])
     xgb_ms = round((time.perf_counter() - t2) * 1000, 1)
 
-    # TAHAP 3 & 4: Orchestrator (LR 14f / Fallback LR 7f) + Standar Triase If/Else
     t3 = time.perf_counter()
     result = screening_pipe.run(
         effnet_logits_5fold=eff_logits,

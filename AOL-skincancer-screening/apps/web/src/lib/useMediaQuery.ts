@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 
-/** true kalau media query cocok; ikut berubah saat jendela di-resize / HP diputar. */
 export function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
 
@@ -15,5 +14,4 @@ export function useMediaQuery(query: string): boolean {
   return matches;
 }
 
-/** Batas layout: >= 1024 px chatbot di samping, di bawahnya jadi panel bawah yang bisa ditarik. */
 export const DESKTOP_QUERY = '(min-width: 1024px)';

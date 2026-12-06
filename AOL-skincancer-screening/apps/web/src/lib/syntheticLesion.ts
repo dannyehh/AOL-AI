@@ -1,6 +1,3 @@
-// drawSyntheticLesion() dari HTML asli: gambar lesi buatan untuk tombol "Contoh"
-// dan simulasi kamera. Ini gambar sintetis untuk demo UI, bukan data pasien.
-
 export function drawSyntheticLesion(ctx: CanvasRenderingContext2D, w: number, h: number, phase: number) {
   const cx = w / 2 + Math.sin(phase) * 4;
   const cy = h / 2 + Math.cos(phase * 0.8) * 3;
@@ -51,7 +48,6 @@ export function drawSyntheticLesion(ctx: CanvasRenderingContext2D, w: number, h:
   ctx.restore();
 }
 
-/** Ubah canvas jadi File JPEG supaya bisa dikirim ke /predict seperti foto biasa. */
 export function canvasToFile(canvas: HTMLCanvasElement, name: string): Promise<File> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(

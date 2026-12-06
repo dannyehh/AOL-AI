@@ -52,9 +52,6 @@ SARAN_FOTO_TIDAK_VALID = {
 }
 
 
-# ----------------------------------------------------------------------
-# TAHAP 1: Gerbang kualitas foto (sebelum model dijalankan)
-# ----------------------------------------------------------------------
 def cek_kualitas_foto(img_rgb_uint8, min_side=224, min_lap_var=10.0, min_bright=35.0, max_bright=235.0):
     """Return (valid: bool, alasan: str | None). Input: array RGB uint8 (H, W, 3)."""
     arr = np.asarray(img_rgb_uint8)
@@ -75,9 +72,6 @@ def cek_kualitas_foto(img_rgb_uint8, min_side=224, min_lap_var=10.0, min_bright=
     return True, None
 
 
-# ----------------------------------------------------------------------
-# TAHAP 4: Triase if/else + tingkat keyakinan
-# ----------------------------------------------------------------------
 class Triage:
     def __init__(self, config_path=HERE / "triage_config.json"):
         self.cfg = json.loads(pathlib.Path(config_path).read_text(encoding="utf-8"))

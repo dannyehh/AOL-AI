@@ -13,15 +13,6 @@ import type { AlasanTemplate, ChatRequest, ChatResponse } from './chat.schema.js
 import { OpenRouterClient, type PesanLlm } from './openrouter.client.js';
 import { adaTandaBahaya, cariKontradiksi, menyarankanDokter, potong } from './safety.js';
 
-/**
- * Alur /chat (docs/architecture.md, "Perilaku di apps/api"):
- *  1. FOTO_TIDAK_VALID → template, LLM tidak dipanggil.
- *  2. Susun system prompt (berisi hasil skrining) + riwayat (10 terakhir) + pesan → LLM.
- *  3. LLM gagal / timeout / kuota habis → template.
- *  4. Jawaban bertentangan dengan status → template ("kontradiksi").
- *  5. Pesan menyebut tanda bahaya tapi jawaban tidak menyarankan dokter → tambah kalimat template.
- *  6. Potong ke batas panjang. Tidak ada percakapan yang disimpan di server.
- */
 @Injectable()
 export class ChatService {
   private readonly logger = new Logger(ChatService.name);
@@ -46,7 +37,6 @@ export class ChatService {
 
     const kontradiksi = cariKontradiksi(status, hasil.teks);
     if (kontradiksi) {
-      // Isi jawaban tidak dicatat, hanya frasa pemicunya.
       this.logger.warn(`Jawaban LLM diganti template: kontradiksi "${kontradiksi}" (status ${status})`);
       return this.selesai(req, templateCadangan(status, 'kontradiksi'), 'kontradiksi');
     }
@@ -67,7 +57,6 @@ export class ChatService {
       : potong(teks);
 
     const sumber = alasan === null ? 'llm' : 'template';
-    // Log tanpa data pribadi dan tanpa isi percakapan.
     this.logger.log(
       `chat: status=${req.hasil_skrining.status} sumber=${sumber} alasan=${alasan ?? '-'} tambah_kalimat_bahaya=${perluTambahan} versi_model=${req.hasil_skrining.versi_model}`,
     );
@@ -92,11 +81,6 @@ export class ChatService {
   }
 }
 
-/**
- * Hanya bagian hasil skrining yang perlu untuk menjelaskan.
- * validasi_metadata TIDAK dikirim karena bisa memuat umur/jenis kelamin/lokasi pengguna
- * (metadata tidak boleh dikirim ke LLM).
- */
 function ringkasUntukLlm(h: PredictResponse) {
   return {
     status: h.status,

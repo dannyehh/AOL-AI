@@ -7,7 +7,6 @@ import { MlServiceClient } from '../src/ml-service/ml-service.client.js';
 
 const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(100)]);
 
-/** Semua error harus berbentuk { statusCode, error, message: string, detail: string[] }. */
 function cekBentuk(body: unknown, statusCode: number) {
   expect(body).toEqual({
     statusCode,

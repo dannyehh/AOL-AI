@@ -1,32 +1,10 @@
-/**
- * ============================================================================
- *  DRAF: SEMUA TEKS CHATBOT ADA DI FILE INI. WAJIB DIREVIEW TIM.
- * ============================================================================
- * System prompt: versi dari tim. Template, daftar tanda bahaya, dan daftar
- * kontradiksi: draf dari aturan di docs/architecture.md. PDF rancangan bagian
- * 11.3 (system prompt) dan 11.5 (cek kontradiksi) belum dicocokkan karena
- * PDF-nya tidak ada di repo.
- *
- * File ini sengaja hanya berisi teks dan daftar kata (tanpa logika), supaya
- * anggota tim non-backend bisa ikut mereview dan mengubahnya.
- */
-
 export const DISCLAIMER =
   'Alat bantu skrining, bukan diagnosis. Konsultasikan dengan dokter.';
 
-/**
- * Batas panjang jawaban yang dikirim ke pengguna. Dinaikkan dari 1200 ke 1500 (keputusan tim)
- * supaya "2–3 paragraf + pertanyaan pendamping" (system prompt aturan 7) tidak terpotong.
- */
 export const MAKS_PANJANG_JAWABAN = 1500;
 
-/** Kontrak: hanya 10 pesan riwayat terakhir yang dipakai. */
 export const MAKS_RIWAYAT = 10;
 
-/**
- * System prompt dari tim. Penanda {json_hasil_ringkas} diisi otomatis oleh
- * buatSystemPrompt() dengan ringkasan hasil skrining (tanpa metadata pengguna).
- */
 export const SYSTEM_PROMPT_TEMPLATE = `Kamu adalah asisten edukasi kesehatan kulit yang hangat, tenang, dan empatik pada aplikasi skrining lesi kulit.
 Tugasmu mendampingi pengguna memahami HASIL_SKRINING JSON di bawah serta menjawab pertanyaan mereka dengan bahasa yang menenangkan.
 
@@ -59,14 +37,8 @@ HASIL_SKRINING:
 {json_hasil_ringkas}`;
 
 export function buatSystemPrompt(jsonHasilRingkas: string): string {
-  // Bentuk fungsi supaya karakter "$" di data tidak dianggap kode khusus oleh replace().
   return SYSTEM_PROMPT_TEMPLATE.replace('{json_hasil_ringkas}', () => jsonHasilRingkas);
 }
-
-// ---------------------------------------------------------------------------
-// TEMPLATE JAWABAN (dipakai kalau LLM tidak dipanggil / gagal / jawabannya ditolak)
-// Gaya bahasa disamakan dengan system prompt: hangat, tenang, tidak memvonis.
-// ---------------------------------------------------------------------------
 
 export type StatusSkrining =
   | 'RISIKO_TINGGI'
@@ -77,10 +49,8 @@ export type StatusSkrining =
 
 export type StatusDenganHasil = Exclude<StatusSkrining, 'FOTO_TIDAK_VALID'>;
 
-/** Alasan jawaban template (nilai alasan_template di kontrak /chat), selain foto_tidak_valid. */
 export type AlasanCadangan = 'timeout' | 'llm_gagal' | 'kuota_habis' | 'kontradiksi';
 
-/** Kalimat pembuka, menyesuaikan kenapa template dipakai. */
 export const PEMBUKA_PER_ALASAN: Record<AlasanCadangan, string> = {
   timeout:
     'Maaf, asisten butuh waktu terlalu lama untuk menjawab. Silakan coba tanyakan lagi sebentar lagi.',
@@ -91,10 +61,6 @@ export const PEMBUKA_PER_ALASAN: Record<AlasanCadangan, string> = {
   kontradiksi: 'Maaf, asisten belum bisa menjawab pertanyaan ini dengan tepat.',
 };
 
-/**
- * Ringkasan hasil per status. Isi medisnya mengikuti SARAN_TEMPLATE di
- * ORCHESTRATOR/triage.py (milik tim ML) dan aturan 5 system prompt.
- */
 export const RINGKASAN_PER_STATUS: Record<StatusDenganHasil, string> = {
   RISIKO_TINGGI:
     'Hasil skrining Anda menunjukkan RISIKO TINGGI: pola visual lesi memiliki kemiripan dengan lesi yang perlu diwaspadai. ' +
@@ -114,15 +80,10 @@ export const RINGKASAN_PER_STATUS: Record<StatusDenganHasil, string> = {
     'Kalau ada perubahan, lesi berdarah, atau luka tidak kunjung sembuh, periksakan ke dokter kulit.',
 };
 
-/** Jawaban cadangan: pembuka sesuai alasan + ringkasan sesuai status. */
 export function templateCadangan(status: StatusDenganHasil, alasan: AlasanCadangan): string {
   return `${PEMBUKA_PER_ALASAN[alasan]} Berikut ringkasan hasil skrining Anda.\n\n${RINGKASAN_PER_STATUS[status]}`;
 }
 
-/**
- * Saran foto ulang per alasan_tidak_valid. Teks diambil dari SARAN_KHUSUS_GATE di
- * apps/ml-service/photo_gate.py (milik tim ML) supaya sama dengan yang tampil di hasil /predict.
- */
 export const SARAN_FOTO_PER_ALASAN: Record<string, string> = {
   bukan_foto_kulit:
     'Gambar tidak terdeteksi sebagai foto close-up kulit. Upload atau ambil foto jarak dekat langsung pada area kulit yang ingin diperiksa.',
@@ -136,28 +97,19 @@ export const SARAN_FOTO_PER_ALASAN: Record<string, string> = {
     'Resolusi foto terlalu kecil (< 224 px). Gunakan foto dengan resolusi lebih tajam.',
 };
 
-/** Dipakai kalau alasan_tidak_valid kosong atau tidak dikenal (teks dari triage.py). */
 const SARAN_FOTO_UMUM =
   'Foto kurang memenuhi syarat kualitas. Ambil ulang dengan cahaya cukup, fokus pada lesi, dan jarak dekat.';
 
-/** Jawaban untuk status FOTO_TIDAK_VALID (LLM tidak dipanggil). */
 export function templateFotoTidakValid(alasanTidakValid: string | null): string {
   const saran = (alasanTidakValid && SARAN_FOTO_PER_ALASAN[alasanTidakValid]) || SARAN_FOTO_UMUM;
   return `Foto Anda belum bisa dianalisis, jadi belum ada hasil yang bisa dijelaskan. ${saran}\n\nSetelah itu, silakan unggah ulang fotonya. Tips: gunakan cahaya alami, pegang kamera stabil, dan pastikan lesi berada di tengah foto.`;
 }
 
-/** Ditambahkan ke jawaban kalau pengguna menyebut tanda bahaya tapi jawaban belum menyarankan ke dokter. */
 export const KALIMAT_TANDA_BAHAYA =
   'Karena Anda menyebut keluhan seperti ini, sebaiknya segera periksakan lesi ke dokter atau fasilitas kesehatan terdekat.';
 
-// ---------------------------------------------------------------------------
-// Daftar kata (regex, huruf kecil). Contoh: \b = batas kata, (a|b) = a atau b.
-// ---------------------------------------------------------------------------
-
-/** "tidak" dalam berbagai gaya tulisan sehari-hari. */
 const TIDAK = '(tidak|tak|ga|gak|nggak|ngga|enggak|engga|g)';
 
-/** Tanda bahaya di PESAN PENGGUNA (architecture.md: gatal, berdarah, luka tidak sembuh, membesar, berubah warna/bentuk, tidak hilang-hilang). */
 export const POLA_TANDA_BAHAYA: RegExp[] = [
   /\bgatal/,
   /\bberdarah/,
@@ -170,21 +122,14 @@ export const POLA_TANDA_BAHAYA: RegExp[] = [
   /\b(ganti|beda) (warna|bentuk)/,
   new RegExp(`\\b${TIDAK} (hilang|ilang)`),
   /\btumbuh (cepat|cepet)/,
-  /\bnyeri/, // system prompt aturan 6: "nyeri/gatal hebat"
+  /\bnyeri/,
 ];
 
-/**
- * Gejala yang DIINGKARI pengguna ("tidak gatal", "ga berdarah", "belum pernah nyeri") dibuang
- * sebelum dicek. Penting karena system prompt aturan 7 menyuruh chatbot bertanya
- * "apakah gatal/berdarah?", jadi jawaban "tidak gatal" akan sering muncul.
- * Kalimat seperti "tidak gatal tapi berdarah" tetap terdeteksi (berdarah).
- */
 export const POLA_GEJALA_DIINGKARI = new RegExp(
   `\\b(${TIDAK}|belum|bukan) (terlalu |begitu |pernah |ada |terasa |merasa )?(gatal|berdarah|nyeri|bernanah|membesar)`,
   'g',
 );
 
-/** Jawaban dianggap sudah menyarankan pemeriksaan kalau memuat salah satu ini. */
 export const POLA_SARAN_DOKTER: RegExp[] = [
   /\bdokter/,
   /\bdermatolog/,
@@ -194,22 +139,14 @@ export const POLA_SARAN_DOKTER: RegExp[] = [
   /\bklinik/,
 ];
 
-/**
- * Frasa yang DILARANG muncul di jawaban LLM, per status.
- * Kalau muncul → jawaban diganti template (alasan_template: "kontradiksi").
- * Sengaja condong waspada: salah tangkap (mis. "bukan berarti pasti jinak") hanya membuat
- * jawaban diganti template yang aman, tidak pernah meloloskan jawaban berbahaya.
- */
 const DILARANG_SEMUA_STATUS: RegExp[] = [
   /\bpasti (jinak|aman|bukan kanker)/,
   /\bpasti (kanker|melanoma|ganas)/,
   /\b(anda|kamu) (menderita|terkena|mengidap) (kanker|melanoma)/,
-  // system prompt aturan 3: persentase sebagai vonis, mis. "Anda 70% terkena melanoma"
   /\b\d+([.,]\d+)? ?(%|persen) (terkena|kena|menderita|mengidap|melanoma|kanker|ganas)/,
 ];
 
 const DILARANG_SAAT_PERLU_DOKTER: RegExp[] = [
-  // "aman", kecuali "lebih aman" / "untuk aman" (mis. "untuk lebih aman, periksakan ke dokter")
   /(?<!lebih )(?<!untuk )\baman\b/,
   new RegExp(`\\b${TIDAK} (perlu|usah|harus) (ke|periksa|diperiksa|pergi)`),
   new RegExp(`\\b${TIDAK} (berbahaya|bahaya)`),

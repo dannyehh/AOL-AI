@@ -10,7 +10,6 @@ export interface PesanLlm {
   content: string;
 }
 
-/** Alasan kegagalan, sama dengan nilai alasan_template di kontrak /chat. */
 export type AlasanGagalLlm = 'timeout' | 'llm_gagal' | 'kuota_habis';
 
 export type HasilLlm =
@@ -24,22 +23,15 @@ const jawabanSchema = z.object({
     .min(1),
 });
 
-/**
- * Pemanggil LLM via OpenRouter. Tidak pernah melempar error:
- * kegagalan dikembalikan sebagai { ok: false, alasan } supaya /chat bisa memakai template.
- * API key hanya ada di sini (dari .env), tidak pernah dikirim ke frontend.
- */
 @Injectable()
 export class OpenRouterClient {
   private readonly logger = new Logger(OpenRouterClient.name);
   private readonly apiKey: string;
-  /** Urutan model: yang pertama dicoba duluan, sisanya cadangan kalau penuh/gagal. */
   private readonly models: string[];
   private readonly timeoutMs: number;
 
   constructor(config: ConfigService<Env, true>) {
     this.apiKey = config.get('OPENROUTER_API_KEY', { infer: true });
-    // OPENROUTER_MODEL boleh berisi beberapa model dipisah koma, mis. "model-a:free,model-b:free".
     this.models = config
       .get('OPENROUTER_MODEL', { infer: true })
       .split(',')
@@ -66,14 +58,8 @@ export class OpenRouterClient {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          // Satu model → "model". Lebih dari satu → "models": OpenRouter otomatis mencoba
-          // model berikutnya kalau model sebelumnya penuh (429) atau error.
           ...(this.models.length === 1 ? { model: this.models[0] } : { models: this.models }),
           messages: pesan,
-          // ~3 karakter/token untuk bahasa Indonesia: jawaban 1500 karakter butuh ~500 token.
-          // Model "berpikir" seperti Nemotron ikut memakai jatah ini untuk reasoning
-          // (~100–400 token), jadi 1500 supaya jawabannya tidak terpotong/kosong.
-          // Kelebihan teks tetap dipotong rapi oleh potong().
           max_tokens: 1500,
           temperature: 0.3,
         }),
@@ -88,7 +74,6 @@ export class OpenRouterClient {
       return { ok: false, alasan: 'llm_gagal' };
     }
 
-    // 429 = rate limit / kuota model gratis habis, 402 = kredit habis.
     if (res.status === 429 || res.status === 402) {
       this.logger.warn(`OpenRouter: kuota habis (HTTP ${res.status})`);
       return { ok: false, alasan: 'kuota_habis' };
@@ -98,8 +83,6 @@ export class OpenRouterClient {
       return { ok: false, alasan: 'llm_gagal' };
     }
 
-    // Batas waktu juga berlaku saat membaca isi jawaban: OpenRouter bisa mengirim
-    // header lebih dulu lalu isi jawabannya menyusul (model yang lambat).
     let body: unknown = null;
     try {
       body = await res.json();

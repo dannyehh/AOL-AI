@@ -4,7 +4,6 @@ import { RibbonIcon } from './Logo';
 export interface ChatMessage {
   from: 'user' | 'bot';
   text: string;
-  /** keterangan kecil, mis. "Jawaban template" */
   note?: string;
 }
 
@@ -12,16 +11,10 @@ interface Props {
   messages: ChatMessage[];
   typing: boolean;
   onSend: (text: string) => void;
-  /** Sembunyikan panel (dibuka lagi lewat tombol "Buka Assistant"). */
   onHide: () => void;
-  /**
-   * side  = kolom kanan setinggi layar (laptop/PC, >= 1024 px).
-   * sheet = panel bawah yang bisa ditarik naik-turun (HP & tablet).
-   */
   variant: 'side' | 'sheet';
 }
 
-/** Tinggi panel bawah saat diciutkan: cukup untuk pegangan + header. */
 const SHEET_PEEK = 84;
 const sheetSnaps = () => {
   const vh = window.innerHeight;
@@ -29,12 +22,10 @@ const sheetSnaps = () => {
 };
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
-// Panel baru muncul setelah hasil analisis keluar, jadi sapaannya merujuk ke hasil.
 export const WELCOME_TEXT = 'Halo! Hasil skriningmu sudah keluar. Tanyakan apa saja tentang hasil ini.';
 const QUICK_PROMPTS = ['Ciri ABCDE', 'Tips foto jelas', 'Kapan ke dokter?'];
 const MAX_PESAN = 500;
 
-/** Render **tebal** tanpa innerHTML (aman untuk teks dari LLM). */
 function renderRich(text: string): ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
     part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : part,
@@ -49,22 +40,17 @@ function BotAvatar() {
   );
 }
 
-/** Kolom kanan: chatbot "berdiri" dari HTML asli. */
 export default function ChatPanel({ messages, typing, onSend, onHide, variant }: Props) {
   const [input, setInput] = useState('');
   const feedRef = useRef<HTMLDivElement>(null);
   const isSheet = variant === 'sheet';
 
-  // ---- Panel bawah yang bisa ditarik (khusus variant "sheet") ----
-  // Mulai dalam keadaan diciutkan supaya kartu hasil tidak tertutup.
   const [sheetH, setSheetH] = useState(SHEET_PEEK);
   const [dragging, setDragging] = useState(false);
   const dragRef = useRef<{ startY: number; startH: number; moved: boolean } | null>(null);
   const collapsed = sheetH <= SHEET_PEEK + 8;
-  /** Saat ciut (dan tidak sedang ditarik) isi chat disembunyikan supaya tidak mengintip di bawah header. */
   const bodyHidden = isSheet && collapsed && !dragging ? "invisible" : "";
 
-  // Jaga tinggi tetap masuk akal saat layar diputar / di-resize.
   useEffect(() => {
     if (!isSheet) return;
     const onResize = () => setSheetH((h) => clamp(h, SHEET_PEEK, sheetSnaps()[2]));
@@ -93,11 +79,9 @@ export default function ChatPanel({ messages, typing, onSend, onHide, variant }:
     if (!d) return;
     const snaps = sheetSnaps();
     if (!d.moved) {
-      // Ketuk pegangan: buka setengah kalau sedang ciut, ciutkan kalau sedang terbuka.
       setSheetH(collapsed ? snaps[1] : SHEET_PEEK);
       return;
     }
-    // Lepas: menempel ke posisi terdekat (ciut / setengah / hampir penuh).
     setSheetH((h) => snaps.reduce((best, s) => (Math.abs(s - h) < Math.abs(best - h) ? s : best), snaps[0]));
   };
 
@@ -126,7 +110,6 @@ export default function ChatPanel({ messages, typing, onSend, onHide, variant }:
       }
       style={isSheet ? { height: sheetH, paddingBottom: 'env(safe-area-inset-bottom)' } : undefined}
     >
-      {/* Pegangan tarik (HP & tablet): seret naik-turun, atau ketuk untuk buka/ciutkan */}
       {isSheet && (
         <div
           role="slider"
@@ -150,7 +133,6 @@ export default function ChatPanel({ messages, typing, onSend, onHide, variant }:
         </div>
       )}
 
-      {/* Fixed Top Chatbot Header (di HP ikut jadi area tarik) */}
       <div
         onPointerDown={isSheet ? onHandlePointerDown : undefined}
         onPointerMove={isSheet ? onHandlePointerMove : undefined}
@@ -179,7 +161,6 @@ export default function ChatPanel({ messages, typing, onSend, onHide, variant }:
 
         <button
           type="button"
-          // jangan sampai ketukan tombol dianggap mulai menarik panel
           onPointerDown={(e) => e.stopPropagation()}
           onClick={onHide}
           title="Sembunyikan chat"
@@ -192,7 +173,6 @@ export default function ChatPanel({ messages, typing, onSend, onHide, variant }:
         </button>
       </div>
 
-      {/* Scrollable Chat Messages Area */}
       <div id="chatFeed" ref={feedRef} className={`flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 space-y-2.5 text-[13px] sm:text-xs bg-white ${bodyHidden}`}>
         <div className="flex items-start gap-2">
           <BotAvatar />
@@ -231,7 +211,6 @@ export default function ChatPanel({ messages, typing, onSend, onHide, variant }:
         )}
       </div>
 
-      {/* Quick-Question Chips Bar */}
       <div className={`px-3 py-2 border-t border-[#121216]/8 bg-[#FBF7F0] flex flex-wrap gap-1.5 flex-shrink-0 ${bodyHidden}`}>
         {QUICK_PROMPTS.map((p) => (
           <button
@@ -246,7 +225,6 @@ export default function ChatPanel({ messages, typing, onSend, onHide, variant }:
         ))}
       </div>
 
-      {/* Bottom Docked Input Bar */}
       <form onSubmit={handleChatSend} className={`p-2.5 border-t border-[#121216]/10 bg-white flex items-center gap-2 flex-shrink-0 ${bodyHidden}`}>
         <input
           id="chatInputBox"
