@@ -9,7 +9,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { Throttle } from '@nestjs/throttler';
+import { RateLimit } from '../common/rate-limit.guard.js';
 import { RATE_LIMIT_PREDICT } from '../config/rate-limit.js';
 import { MlServiceClient } from '../ml-service/ml-service.client.js';
 import { detectImageType } from './image-type.js';
@@ -31,7 +31,7 @@ export class PredictController {
    */
   @Post()
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: RATE_LIMIT_PREDICT })
+  @RateLimit(RATE_LIMIT_PREDICT)
   @UseInterceptors(
     FileInterceptor('image', {
       // Foto disimpan di memori (tidak pernah ditulis ke disk) dan dibatasi 15 MB.

@@ -1,6 +1,6 @@
 import { Controller, Get, HttpStatus, Res } from '@nestjs/common';
-import { SkipThrottle } from '@nestjs/throttler';
 import type { Response } from 'express';
+import { SkipRateLimit } from '../common/rate-limit.guard.js';
 import { MlServiceClient, type MlHealth } from '../ml-service/ml-service.client.js';
 
 export interface HealthResponse {
@@ -11,7 +11,7 @@ export interface HealthResponse {
 }
 
 @Controller('health')
-@SkipThrottle() // ringan dan sering dipanggil frontend/hosting, jadi tidak dibatasi
+@SkipRateLimit() // ringan dan sering dipanggil frontend/hosting, jadi tidak dibatasi
 export class HealthController {
   constructor(private readonly mlService: MlServiceClient) {}
 

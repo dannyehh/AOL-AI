@@ -6,7 +6,7 @@ import {
   HttpStatus,
   Post,
 } from '@nestjs/common';
-import { Throttle } from '@nestjs/throttler';
+import { RateLimit } from '../common/rate-limit.guard.js';
 import { RATE_LIMIT_CHAT } from '../config/rate-limit.js';
 import { chatRequestSchema, type ChatResponse } from './chat.schema.js';
 import { ChatService } from './chat.service.js';
@@ -21,7 +21,7 @@ export class ChatController {
    */
   @Post()
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: RATE_LIMIT_CHAT })
+  @RateLimit(RATE_LIMIT_CHAT)
   async kirim(@Body() body: unknown): Promise<ChatResponse> {
     const parsed = chatRequestSchema.safeParse(body ?? {});
     if (!parsed.success) {
