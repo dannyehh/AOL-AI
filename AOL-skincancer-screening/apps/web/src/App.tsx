@@ -3,7 +3,8 @@ import Hero from './pages/Hero';
 import Screening from './pages/Screening';
 
 function scrollToSection(sectionId: string) {
-  document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById(sectionId)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 }
 
 export default function App() {
@@ -29,9 +30,9 @@ export default function App() {
           toast ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
         }`}
       >
-        <div className="px-3.5 py-2.5 rounded-xl bg-[#121216] border border-[#E6C79C]/40 text-white text-xs font-medium shadow-xl flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#F4DAB8]" />
-          <span id="toastMessage">{toast?.text ?? 'Siap'}</span>
+        <div className="px-3.5 py-2.5 rounded-xl bg-[#121216] border border-[#E6C79C]/40 text-white text-sm font-medium shadow-xl flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-[#F4DAB8]" aria-hidden="true" />
+          <span id="toastMessage">{toast?.text ?? ''}</span>
         </div>
       </div>
     </div>

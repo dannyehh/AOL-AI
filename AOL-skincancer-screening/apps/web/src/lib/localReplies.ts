@@ -10,7 +10,7 @@ export function buildConciseReply(question: string, hasFoto: boolean): string {
 
   if (q.includes('foto') || q.includes('tips') || q.includes('jelas') || q.includes('gambar')) {
     return `Ambil foto close-up berjarak 10–15 cm di tempat terang tanpa lampu kilat langsung agar tidak memantul, lalu pastikan kamera fokus tajam tepat pada lesi. ${
-      hasFoto ? 'Foto kamu sudah terpasang dan siap dianalisis.' : 'Kamu bisa langsung klik ikon Upload, Kamera, atau **Contoh** di panel kiri.'
+      hasFoto ? 'Foto kamu sudah terpasang dan siap dianalisis.' : 'Kamu bisa mengunggah foto, memakai **Kamera**, atau memilih **Pakai foto contoh** di formulir skrining.'
     }`;
   }
 
@@ -19,11 +19,11 @@ export function buildConciseReply(question: string, hasFoto: boolean): string {
   }
 
   if (q.includes('hasil') || q.includes('skor') || q.includes('analisis') || q.includes('indikasi')) {
-    return 'Belum ada hasil analisis yang dijalankan. Silakan upload foto (atau klik **Contoh**), isi data di panel kiri, lalu tekan **Analyzed Now**.';
+    return 'Belum ada hasil yang bisa dijelaskan. Unggah foto (atau pilih **Pakai foto contoh**), isi data di formulir skrining, lalu tekan **Analisis Sekarang**.';
   }
 
   return `Saya siap membantu menjelaskan ciri ABCDE, tips foto lesi yang jelas, maupun arti hasil skriningmu. ${
-    hasFoto ? 'Tekan **Analyzed Now** di sebelah kiri untuk melihat evaluasi awal.' : 'Mulai dengan mengunggah foto di panel kiri.'
+    hasFoto ? 'Tekan **Analisis Sekarang** untuk melihat hasil awal.' : 'Mulai dengan mengunggah foto di formulir skrining.'
   }`;
 }
 

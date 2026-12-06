@@ -34,7 +34,7 @@ function renderRich(text: string): ReactNode[] {
 
 function BotAvatar() {
   return (
-    <div className="w-6 h-6 rounded-lg bg-[#121216] text-[#F4DAB8] font-extrabold text-[10px] flex items-center justify-center flex-shrink-0 mt-0.5">
+    <div aria-hidden="true" className="w-6 h-6 rounded-lg bg-[#121216] text-[#F4DAB8] font-extrabold text-[10px] flex items-center justify-center flex-shrink-0 mt-0.5">
       SS
     </div>
   );
@@ -106,7 +106,7 @@ export default function ChatPanel({ messages, typing, onSend, onHide, variant }:
           ? `fixed inset-x-0 bottom-0 z-40 flex flex-col overflow-hidden rounded-t-3xl bg-white border-t border-[#121216]/10 shadow-[0_-12px_36px_-12px_rgba(18,18,22,0.22)] ${
               dragging ? '' : 'transition-[height] duration-300 ease-out'
             }`
-          : 'chatbot-pillar result-reveal w-[340px] max-w-[36vw] min-w-[290px] h-full flex flex-col flex-shrink-0 overflow-hidden'
+          : 'chatbot-pillar result-reveal w-[420px] xl:w-[480px] max-w-[42vw] min-w-[320px] h-full flex flex-col flex-shrink-0 overflow-hidden'
       }
       style={isSheet ? { height: sheetH, paddingBottom: 'env(safe-area-inset-bottom)' } : undefined}
     >
@@ -148,14 +148,9 @@ export default function ChatPanel({ messages, typing, onSend, onHide, variant }:
           </div>
           <div className="min-w-0">
             <h2 className="text-sm font-bold text-[#121216] truncate">SkinSight Assistant</h2>
-            <div className="flex items-center gap-1.5">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-              </span>
-              <span className="text-[11px] text-emerald-700 font-semibold">Online</span>
-              {isSheet && collapsed && <span className="text-[11px] text-[#8E877B] truncate">· Tarik ke atas untuk bertanya</span>}
-            </div>
+            <p className="text-xs text-[#5C574F] truncate">
+              {isSheet && collapsed ? 'Tarik ke atas untuk bertanya' : 'Asisten AI · bukan dokter'}
+            </p>
           </div>
         </div>
 
@@ -165,7 +160,7 @@ export default function ChatPanel({ messages, typing, onSend, onHide, variant }:
           onClick={onHide}
           title="Sembunyikan chat"
           aria-label="Sembunyikan chat"
-          className="p-1.5 rounded-xl bg-white hover:bg-[#121216] text-[#5C574F] hover:text-[#F4DAB8] border border-[#121216]/12 transition cursor-pointer"
+          className="w-10 h-10 flex items-center justify-center rounded-xl bg-white hover:bg-[#121216] text-[#5C574F] hover:text-[#F4DAB8] border border-[#121216]/12 transition cursor-pointer"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             {isSheet ? <polyline points="6 9 12 15 18 9" /> : <polyline points="9 6 15 12 9 18" />}
@@ -173,7 +168,7 @@ export default function ChatPanel({ messages, typing, onSend, onHide, variant }:
         </button>
       </div>
 
-      <div id="chatFeed" ref={feedRef} className={`flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 space-y-2.5 text-[13px] sm:text-xs bg-white ${bodyHidden}`}>
+      <div id="chatFeed" ref={feedRef} className={`flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3 text-sm bg-white ${bodyHidden}`}>
         <div className="flex items-start gap-2">
           <BotAvatar />
           <div className="rounded-2xl rounded-tl-sm bg-[#F6F3EE] border border-[#121216]/8 px-3 py-2 text-[#18181C] leading-relaxed">
@@ -193,7 +188,7 @@ export default function ChatPanel({ messages, typing, onSend, onHide, variant }:
               <BotAvatar />
               <div className="rounded-2xl rounded-tl-sm bg-[#F6F3EE] border border-[#121216]/8 px-3 py-2 text-[#18181C] max-w-[86%] leading-relaxed whitespace-pre-line">
                 {renderRich(m.text)}
-                {m.note && <span className="block mt-1 text-[10px] text-[#8E877B]">{m.note}</span>}
+                {m.note && <span className="block mt-1 text-xs text-[#5C574F]">{m.note}</span>}
               </div>
             </div>
           ),
@@ -218,7 +213,7 @@ export default function ChatPanel({ messages, typing, onSend, onHide, variant }:
             type="button"
             disabled={typing}
             onClick={() => onSend(p)}
-            className="px-2.5 py-1 rounded-full bg-white hover:bg-[#121216] text-[#121216] hover:text-[#F4DAB8] border border-[#121216]/12 text-[11px] font-semibold transition cursor-pointer disabled:opacity-50"
+            className="min-h-10 sm:min-h-9 px-3 py-1 rounded-full bg-white hover:bg-[#121216] text-[#121216] hover:text-[#F4DAB8] border border-[#121216]/12 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
           >
             {p}
           </button>
@@ -234,13 +229,13 @@ export default function ChatPanel({ messages, typing, onSend, onHide, variant }:
           onChange={(e) => setInput(e.target.value)}
           placeholder="Tulis pertanyaan..."
           aria-label="Tulis pertanyaan"
-          className="flex-1 min-w-0 h-10 sm:h-9 px-3 rounded-xl bg-[#FBF7F0] border border-[#121216]/15 focus:border-[#121216] focus:bg-white text-base sm:text-xs text-[#121216] placeholder-[#8E877B] focus:outline-none transition"
+          className="flex-1 min-w-0 h-10 px-3 rounded-xl bg-[#FBF7F0] border border-[#121216]/15 focus:border-[#121216] focus:bg-white text-base sm:text-sm text-[#121216] placeholder-[#8E877B] focus:outline-none transition"
         />
         <button
           type="submit"
           aria-label="Kirim pesan"
           disabled={typing}
-          className="w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-[#121216] hover:bg-[#23232A] text-[#F4DAB8] flex items-center justify-center flex-shrink-0 transition cursor-pointer disabled:opacity-60"
+          className="w-10 h-10 rounded-xl bg-[#121216] hover:bg-[#23232A] text-[#F4DAB8] flex items-center justify-center flex-shrink-0 transition cursor-pointer disabled:opacity-60"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
             <line x1="22" y1="2" x2="11" y2="13" />

@@ -7,7 +7,7 @@ export interface StatusStyle {
   text: string;
 }
 
-const BADGE = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide border';
+const BADGE = 'px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide border';
 
 export const STATUS_STYLE: Record<Status, StatusStyle> = {
   RISIKO_TINGGI: {
@@ -24,9 +24,9 @@ export const STATUS_STYLE: Record<Status, StatusStyle> = {
   },
   TIDAK_PASTI: {
     label: 'Tidak Pasti',
-    badge: `${BADGE} bg-amber-100 text-amber-900 border-amber-300`,
-    bar: 'bg-amber-500',
-    text: 'text-amber-700',
+    badge: `${BADGE} bg-sky-100 text-sky-900 border-sky-300`,
+    bar: 'bg-sky-500',
+    text: 'text-sky-700',
   },
   RISIKO_RENDAH: {
     label: 'Risiko Rendah',
@@ -50,6 +50,8 @@ export const KEYAKINAN_LABEL: Record<TingkatKeyakinan, string> = {
 
 export const KEYAKINAN_INFO =
   'Seberapa yakin sistem dalam mengenali jenis lesi pada foto. Ini bukan peluang kanker.';
+
+export const SKOR_INFO = 'Skor kemiripan dari model AI, bukan peluang pasti terkena kanker.';
 
 export const NAMA_KELAS: Record<Kelas, string> = {
   akiec: 'Keratosis aktinik / karsinoma intraepitel',
