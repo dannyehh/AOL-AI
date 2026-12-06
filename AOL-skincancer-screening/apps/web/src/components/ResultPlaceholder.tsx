@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { STATUS_STYLE } from '../constants/status';
 import type { Status } from '../types/api';
 
@@ -9,20 +10,49 @@ const STATUS_MEANING: { status: Status; text: string }[] = [
   { status: 'FOTO_TIDAK_VALID', text: 'Foto belum bisa dinilai, misalnya buram atau terlalu gelap.' },
 ];
 
-export default function ResultPlaceholder({ loading }: { loading: boolean }) {
+const CORNERS: { pos: string; border: string; dx: string; dy: string }[] = [
+  { pos: 'top-0 left-0', border: 'border-t-[5px] border-l-[5px] rounded-tl-2xl', dx: '-22px', dy: '-22px' },
+  { pos: 'top-0 right-0', border: 'border-t-[5px] border-r-[5px] rounded-tr-2xl', dx: '22px', dy: '-22px' },
+  { pos: 'bottom-0 left-0', border: 'border-b-[5px] border-l-[5px] rounded-bl-2xl', dx: '-22px', dy: '22px' },
+  { pos: 'bottom-0 right-0', border: 'border-b-[5px] border-r-[5px] rounded-br-2xl', dx: '22px', dy: '22px' },
+];
+
+function ScanningPhoto({ photoUrl }: { photoUrl: string | null }) {
+  return (
+    <div className="relative w-full max-w-[360px] mx-auto aspect-square rounded-2xl overflow-hidden bg-[#121216]">
+      {photoUrl && <img src={photoUrl} alt="" className="absolute inset-0 w-full h-full object-cover opacity-80" />}
+      <div className="absolute inset-0 bg-[#121216]/25" />
+      <div className="absolute inset-[14%]">
+        {CORNERS.map((c) => (
+          <span
+            key={c.pos}
+            className={`scan-corner absolute w-10 h-10 border-[#F4DAB8] ${c.pos} ${c.border}`}
+            style={{ '--dx': c.dx, '--dy': c.dy } as CSSProperties}
+          />
+        ))}
+        <div className="absolute inset-0 overflow-hidden">
+          <div
+            className="scan-line absolute inset-x-0 top-0 h-full"
+            style={{
+              background:
+                'linear-gradient(to bottom, transparent calc(50% - 18px), rgba(244,218,184,0.28) calc(50% - 1px), #F4DAB8 50%, transparent calc(50% + 2px))',
+            }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function ResultPlaceholder({ loading, photoUrl }: { loading: boolean; photoUrl: string | null }) {
   if (loading) {
     return (
-      <div className="rounded-2xl border border-[#E6C79C] bg-[#FBF7F0] p-5 sm:p-6 space-y-4" aria-busy="true">
-        <p className="text-base font-semibold text-[#121216]">Menganalisis foto...</p>
-        <div className="flex gap-4 animate-pulse">
-          <div className="w-20 h-20 rounded-xl bg-[#121216]/10 flex-shrink-0" />
-          <div className="flex-1 space-y-2.5 pt-1">
-            <div className="h-5 w-32 rounded-full bg-[#121216]/10" />
-            <div className="h-4 w-full rounded bg-[#121216]/10" />
-            <div className="h-4 w-3/4 rounded bg-[#121216]/10" />
-          </div>
+      <div className="result-reveal rounded-2xl border border-[#E6C79C] bg-[#FBF7F0] p-5 sm:p-6 space-y-4" aria-busy="true">
+        <ScanningPhoto photoUrl={photoUrl} />
+        <div className="text-center">
+          <p className="text-lg font-semibold text-[#121216]">Menganalisis foto...</p>
+          <p className="mt-1 text-sm text-[#5C574F]">Kualitas foto diperiksa dulu, lalu foto dinilai oleh model AI.</p>
         </div>
-        <div className="h-3 rounded-full bg-[#121216]/10 animate-pulse" />
       </div>
     );
   }

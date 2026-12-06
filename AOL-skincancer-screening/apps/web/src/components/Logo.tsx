@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 export function HeroLogo() {
   return (
     <svg
@@ -20,11 +22,12 @@ export function HeroLogo() {
 
       <ellipse className="ribbon-halo" cx="160" cy="78" rx="68" ry="66" fill="url(#blackRibbonGlow)" />
 
-      <path d="M96 42 V27 C96 20.3726 101.373 15 108 15 H123" stroke="#121216" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M197 15 H212 C218.627 15 224 20.3726 224 27 V42" stroke="#121216" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M96 113 V128 C96 134.627 101.373 140 108 140 H123" stroke="#121216" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M197 140 H212 C218.627 140 224 134.627 224 128 V113" stroke="#121216" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path className="vf-corner" style={{ '--dx': '-18px', '--dy': '-14px' } as CSSProperties} d="M96 42 V27 C96 20.3726 101.373 15 108 15 H123" stroke="#121216" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path className="vf-corner" style={{ '--dx': '18px', '--dy': '-14px' } as CSSProperties} d="M197 15 H212 C218.627 15 224 20.3726 224 27 V42" stroke="#121216" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path className="vf-corner" style={{ '--dx': '-18px', '--dy': '14px' } as CSSProperties} d="M96 113 V128 C96 134.627 101.373 140 108 140 H123" stroke="#121216" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path className="vf-corner" style={{ '--dx': '18px', '--dy': '14px' } as CSSProperties} d="M197 140 H212 C218.627 140 224 134.627 224 128 V113" stroke="#121216" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
 
+      <g className="ribbon-in">
       <path
         d="M148 73 C139 60 137 44 144 33 C150 24 164 22 174 28 C166 28 157 33 154 42 C151 51 155 61 163 71 L191 119 L178 130 L148 73 Z"
         fill="#0E0E12"
@@ -40,6 +43,7 @@ export function HeroLogo() {
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
+      </g>
     </svg>
   );
 }

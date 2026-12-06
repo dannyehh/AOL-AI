@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { useReveal } from '../lib/useReveal';
 
 interface Tone {
@@ -16,6 +16,8 @@ const TONES: Tone[] = [
   { skin: '#6E4329', lesion: '#2F1B10', dark: '#120A05', red: '#561D18' },
 ];
 
+const at = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties;
+
 const BENIGN = (t: Tone) => <circle cx="34" cy="32" r="9" fill={t.lesion} />;
 
 const SIGNS: { letter: string; title: string; body: string; concern: (t: Tone) => ReactNode }[] = [
@@ -23,7 +25,7 @@ const SIGNS: { letter: string; title: string; body: string; concern: (t: Tone) =
     letter: 'A',
     title: 'Asimetris',
     body: 'Kalau lesi dibagi dua, kedua sisinya tidak sama bentuknya.',
-    concern: (t) => <path d="M84 22c9-4 18 1 17 9-1 6 6 9 1 14-5 4-14 1-19-2-7-4-9-17 1-21z" fill={t.lesion} />,
+    concern: (t) => <path className="ab-pop" d="M84 22c9-4 18 1 17 9-1 6 6 9 1 14-5 4-14 1-19-2-7-4-9-17 1-21z" fill={t.lesion} />,
   },
   {
     letter: 'B',
@@ -31,6 +33,7 @@ const SIGNS: { letter: string; title: string; body: string; concern: (t: Tone) =
     body: 'Tepinya bergerigi, berlekuk, atau kabur, tidak membentuk garis yang jelas.',
     concern: (t) => (
       <path
+        className="ab-pop"
         d="M92 20l3 5 5-3 0 6 6 1-3 5 4 4-6 2 1 6-6-2-3 5-3-5-6 2 1-6-6-2 4-4-3-5 6-1 0-6 5 3z"
         fill={t.lesion}
       />
@@ -42,9 +45,9 @@ const SIGNS: { letter: string; title: string; body: string; concern: (t: Tone) =
     body: 'Ada campuran beberapa warna, misalnya cokelat muda, cokelat tua, hitam, atau kemerahan.',
     concern: (t) => (
       <g>
-        <ellipse cx="92" cy="32" rx="13" ry="11" fill={t.lesion} />
-        <ellipse cx="87" cy="29" rx="6" ry="5" fill={t.dark} />
-        <ellipse cx="98" cy="36" rx="5" ry="4" fill={t.red} />
+        <ellipse className="ab-pop" cx="92" cy="32" rx="13" ry="11" fill={t.lesion} />
+        <ellipse className="ab-fade" style={at(750)} cx="87" cy="29" rx="6" ry="5" fill={t.dark} />
+        <ellipse className="ab-fade" style={at(1100)} cx="98" cy="36" rx="5" ry="4" fill={t.red} />
       </g>
     ),
   },
@@ -54,10 +57,10 @@ const SIGNS: { letter: string; title: string; body: string; concern: (t: Tone) =
     body: 'Lesinya lebih lebar dari sekitar 6 mm, kira-kira seukuran penghapus di ujung pensil.',
     concern: (t) => (
       <g>
-        <circle cx="92" cy="30" r="15" fill={t.lesion} />
-        <line x1="77" y1="52" x2="107" y2="52" stroke="#121216" strokeWidth="1.5" />
-        <line x1="77" y1="49" x2="77" y2="55" stroke="#121216" strokeWidth="1.5" />
-        <line x1="107" y1="49" x2="107" y2="55" stroke="#121216" strokeWidth="1.5" />
+        <circle className="ab-pop" cx="92" cy="30" r="15" fill={t.lesion} />
+        <line className="ab-draw" style={at(750)} pathLength={1} x1="77" y1="52" x2="107" y2="52" stroke="#121216" strokeWidth="1.5" />
+        <line className="ab-fade" style={at(650)} x1="77" y1="49" x2="77" y2="55" stroke="#121216" strokeWidth="1.5" />
+        <line className="ab-fade" style={at(1450)} x1="107" y1="49" x2="107" y2="55" stroke="#121216" strokeWidth="1.5" />
       </g>
     ),
   },
@@ -67,9 +70,9 @@ const SIGNS: { letter: string; title: string; body: string; concern: (t: Tone) =
     body: 'Ukuran, bentuk, atau warnanya berubah dalam beberapa minggu atau bulan.',
     concern: (t) => (
       <g>
-        <circle cx="76" cy="32" r="6" fill={t.lesion} opacity="0.75" />
-        <path d="M85 32h6m-3-3 3 3-3 3" stroke="#121216" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M102 20c8 0 12 6 10 13-2 6-9 10-15 7-6-3-7-10-4-15 2-3 5-5 9-5z" fill={t.lesion} />
+        <circle className="ab-fade" style={at(300)} cx="76" cy="32" r="6" fill={t.lesion} opacity="0.75" />
+        <path className="ab-fade" style={at(650)} d="M85 32h6m-3-3 3 3-3 3" stroke="#121216" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <path className="ab-grow" style={at(900)} d="M102 20c8 0 12 6 10 13-2 6-9 10-15 7-6-3-7-10-4-15 2-3 5-5 9-5z" fill={t.lesion} />
       </g>
     ),
   },
@@ -115,9 +118,9 @@ export default function InfoSection({ versiModel }: { versiModel: string | null 
             kanan perlu diperiksa.
           </p>
 
-          <ol className="mt-7 divide-y divide-[#121216]/10 border-y border-[#121216]/10">
+          <ol className={`${leftVisible ? 'abcde-live' : ''} mt-7 divide-y divide-[#121216]/10 border-y border-[#121216]/10`}>
             {SIGNS.map((s, i) => (
-              <li key={s.letter} className="py-4 flex items-center gap-4 sm:gap-5">
+              <li key={s.letter} style={{ '--row': i } as CSSProperties} className="py-4 flex items-center gap-4 sm:gap-5">
                 <SignIllustration tone={TONES[i]} concern={s.concern(TONES[i])} />
                 <div className="min-w-0">
                   <h3 className="text-lg font-bold text-[#121216]">

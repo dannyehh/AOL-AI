@@ -1,5 +1,8 @@
 import { ALASAN_TIDAK_VALID, KEYAKINAN_INFO, KEYAKINAN_LABEL, NAMA_KELAS, SKOR_INFO, STATUS_STYLE } from '../constants/status';
+import type { CSSProperties } from 'react';
 import { KELAS, type PredictResponse } from '../types/api';
+
+const step = (i: number) => ({ '--i': i }) as CSSProperties;
 
 interface Props {
   result: PredictResponse;
@@ -63,12 +66,12 @@ export default function ResultCard({ result, profil, photoUrl, isSample, onRetak
       className="result-reveal scroll-mb-28 lg:scroll-mb-0 rounded-2xl bg-[#FBF7F0] border border-[#E6C79C] p-5 sm:p-6 space-y-4 flex-shrink-0"
     >
       {isSample && (
-        <p className="rounded-xl bg-[#F2E3CA] text-[#121216] text-base font-semibold px-4 py-2.5">
+        <p style={step(0)} className="seq rounded-xl bg-[#F2E3CA] text-[#121216] text-base font-semibold px-4 py-2.5">
           Ini hasil untuk foto contoh, bukan fotomu.
         </p>
       )}
 
-      <div className="flex items-start gap-3.5">
+      <div style={step(0)} className="seq flex items-start gap-3.5">
         {photoUrl && (
           <img
             src={photoUrl}
@@ -94,7 +97,7 @@ export default function ResultCard({ result, profil, photoUrl, isSample, onRetak
       </div>
 
       {invalid ? (
-        <div className="space-y-3">
+        <div style={step(1)} className="seq space-y-3">
           {alasan && (
             <p className="text-base text-[#121216]">
               <span className="font-semibold">Alasan:</span> {alasan}
@@ -120,7 +123,7 @@ export default function ResultCard({ result, profil, photoUrl, isSample, onRetak
       ) : (
         <>
           {result.risiko_ganas !== null && (
-            <div className="space-y-1.5">
+            <div style={step(1)} className="seq space-y-1.5">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-base font-semibold text-[#121216]">Kemiripan dengan lesi ganas</span>
                 <span id="statSkor" className={`text-2xl font-extrabold tabular-nums ${style.text}`}>
@@ -132,13 +135,13 @@ export default function ResultCard({ result, profil, photoUrl, isSample, onRetak
                 role="img"
                 aria-label={`Kemiripan dengan lesi ganas ${pct(risk)}`}
               >
-                <div id="resultRiskBar" className={`h-full rounded-full ${style.bar} transition-all duration-500`} style={{ width: pct(risk) }} />
+                <div id="resultRiskBar" className={`bar-fill h-full rounded-full ${style.bar}`} style={{ width: pct(risk) }} />
               </div>
               <p className="text-sm text-[#5C574F]">{SKOR_INFO}</p>
             </div>
           )}
 
-          <dl className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-x-6 gap-y-2.5 border-t border-[#121216]/10 pt-3">
+          <dl style={step(3)} className="seq grid grid-cols-1 min-[400px]:grid-cols-2 gap-x-6 gap-y-2.5 border-t border-[#121216]/10 pt-3">
             <div>
               <dt className="text-sm font-medium text-[#5C574F]">Paling mirip dengan</dt>
               <dd id="statIndikasi" className="text-base font-bold text-[#121216] leading-snug break-words mt-0.5">
@@ -154,7 +157,7 @@ export default function ResultCard({ result, profil, photoUrl, isSample, onRetak
           </dl>
 
           {probs.length > 0 && (
-            <details className="group text-base text-[#5C574F]">
+            <details style={step(4)} className="seq group text-base text-[#5C574F]">
               <summary className="cursor-pointer font-semibold hover:text-[#121216] list-none min-h-10 inline-flex items-center gap-1.5">
                 <svg className="w-3.5 h-3.5 transition-transform group-open:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <polyline points="9 6 15 12 9 18" />
@@ -177,7 +180,8 @@ export default function ResultCard({ result, profil, photoUrl, isSample, onRetak
           <button
             type="button"
             onClick={() => downloadSummary(result, profil)}
-            className={`${actionBtn} w-full sm:w-auto bg-white hover:bg-[#F2E3CA] text-[#121216] border border-[#121216]/15`}
+            style={step(5)}
+            className={`seq ${actionBtn} w-full sm:w-auto bg-white hover:bg-[#F2E3CA] text-[#121216] border border-[#121216]/15`}
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -189,7 +193,7 @@ export default function ResultCard({ result, profil, photoUrl, isSample, onRetak
         </>
       )}
 
-      <p className="text-sm text-[#5C574F] leading-snug border-t border-[#121216]/10 pt-3">{result.disclaimer}</p>
+      <p style={step(6)} className="seq text-sm text-[#5C574F] leading-snug border-t border-[#121216]/10 pt-3">{result.disclaimer}</p>
     </div>
   );
 }

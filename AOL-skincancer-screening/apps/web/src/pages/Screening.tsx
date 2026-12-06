@@ -273,11 +273,11 @@ export default function Screening({ notifyToast }: Props) {
                   onDragLeave={handleBarDragLeave}
                   onDrop={handleBarDrop}
                   aria-describedby="uploadTips"
-                  className={`min-h-[88px] rounded-2xl border border-dashed hover:border-[#121216] px-3.5 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-all ${
+                  className={`min-h-[88px] rounded-2xl border border-dashed hover:border-[#121216] px-3.5 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-all duration-300 ${
                     photoError
                       ? 'bg-rose-50 border-rose-400'
                       : dragOver
-                        ? 'border-[#121216] bg-[#F2E3CA]/60'
+                        ? 'border-[#B58143] bg-[#F2E3CA]/70 shadow-[0_0_0_6px_rgba(230,199,156,0.45),0_12px_32px_-8px_rgba(181,129,67,0.45)] scale-[1.01]'
                         : 'bg-[#FBF7F0] border-[#B58143]/45'
                   }`}
                 >
@@ -310,7 +310,7 @@ export default function Screening({ notifyToast }: Props) {
                         id="thumbPreviewWrap"
                         className="relative w-14 h-14 rounded-xl overflow-hidden border border-[#121216]/20 shadow-xs flex-shrink-0 bg-white"
                       >
-                        <img id="thumbPreviewImg" src={previewUrl} alt="Pratinjau foto" className="w-full h-full object-cover" />
+                        <img key={previewUrl} id="thumbPreviewImg" src={previewUrl} alt="Pratinjau foto" className="photo-pop w-full h-full object-cover" />
                       </div>
                     )}
 
@@ -557,7 +557,7 @@ export default function Screening({ notifyToast }: Props) {
                   onUploadOther={openFilePicker}
                 />
               ) : (
-                <ResultPlaceholder loading={loading} />
+                <ResultPlaceholder loading={loading} photoUrl={previewUrl} />
               )}
             </div>
             </div>
