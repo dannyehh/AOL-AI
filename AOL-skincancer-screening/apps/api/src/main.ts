@@ -19,4 +19,4 @@ async function bootstrap() {
   await app.listen(port);
   Logger.log(`API gateway jalan di http://localhost:${port}`, 'Bootstrap');
 }
-await bootstrap();
+void bootstrap();
