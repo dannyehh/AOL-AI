@@ -27,12 +27,44 @@ body {
   color: #121216;
 }
 
+.app-bg {
+  background-color: #f6ebdb;
+}
+
 .page-1-bg {
-  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #faf3e8 50%, #efe0c9 100%);
+  background: radial-gradient(ellipse 70% 60% at 50% 42%, #ffffff 0%, rgba(255, 255, 255, 0.55) 45%, rgba(255, 255, 255, 0) 100%);
 }
 
 .page-2-bg {
-  background: linear-gradient(145deg, #ffffff 0%, #faf4eb 55%, #f2e4ce 100%);
+  background: radial-gradient(ellipse 80% 70% at 50% 55%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(28px) scale(0.985);
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes chatSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.chat-slide-in {
+  animation: chatSlideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes haloBreathe {
@@ -118,8 +150,13 @@ body {
   }
   .ribbon-halo,
   .result-reveal,
+  .chat-slide-in,
   .dot-bounce {
     animation: none !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
   }
   .dot-bounce {
     opacity: 0.6;

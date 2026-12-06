@@ -6,6 +6,7 @@ import ChatPanel, { type ChatMessage } from '../components/ChatPanel';
 import InfoSection from '../components/InfoSection';
 import { MiniLogo, RibbonIcon, Wordmark } from '../components/Logo';
 import ResultCard from '../components/ResultCard';
+import ResultPlaceholder from '../components/ResultPlaceholder';
 import { ACCEPTED_TYPES, AGE_MAX, AGE_MIN, LOCATION_GROUPS, LOCATION_LABEL, MAX_FILE_MB, parseAge, SEX_OPTIONS } from '../constants/form';
 import { STATUS_STYLE } from '../constants/status';
 import { buildConciseReply, buildSummaryMessage } from '../lib/localReplies';
@@ -23,9 +24,9 @@ const LAINNYA = 'lainnya';
 type LocationChoice = Localization | '' | typeof LAINNYA;
 
 const fieldCls =
-  'w-full h-11 sm:h-10 px-3 rounded-xl bg-[#FBF7F0] border border-[#121216]/15 focus:border-[#121216] focus:bg-white focus-visible:ring-2 focus-visible:ring-[#B58143]/50 text-base sm:text-sm text-[#121216] focus:outline-none transition';
+  'w-full h-12 px-3.5 rounded-xl bg-[#FBF7F0] border border-[#121216]/15 focus:border-[#121216] focus:bg-white focus-visible:ring-2 focus-visible:ring-[#B58143]/50 text-base text-[#121216] focus:outline-none transition';
 
-const labelCls = 'block text-sm font-bold text-[#121216] mb-1';
+const labelCls = 'block text-base font-bold text-[#121216] mb-1.5';
 
 export default function Screening({ notifyToast }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -59,6 +60,11 @@ export default function Screening({ notifyToast }: Props) {
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const pageRef = useRef<HTMLElement>(null);
   const [page2InView, setPage2InView] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    if (page2InView) setRevealed(true);
+  }, [page2InView]);
 
   useEffect(() => {
     const el = pageRef.current;
@@ -238,27 +244,28 @@ export default function Screening({ notifyToast }: Props) {
         className="page-2-bg relative w-full snap-start flex flex-col min-h-dvh lg:h-dvh lg:flex-row lg:overflow-hidden"
       >
         <div
-          className={`flex-1 min-w-0 px-3 pt-4 sm:p-5 lg:p-6 flex flex-col justify-center lg:h-full lg:overflow-y-auto ${
+          className={`flex-1 min-w-0 px-3 pt-4 sm:p-5 lg:p-6 flex flex-col lg:h-full lg:overflow-y-auto ${
             chatOpen && !isDesktop ? 'pb-28' : 'pb-4 sm:pb-5'
           }`}
         >
           <section
             aria-label="Form Skrining Kulit"
-            className="glass-card rounded-3xl w-full max-w-[760px] mx-auto p-4 sm:p-5 flex flex-col justify-between gap-3"
+            className={`reveal ${revealed ? 'is-visible' : ''} @container glass-card rounded-3xl w-full max-w-[1280px] mx-auto my-auto flex-shrink-0 p-4 sm:p-6 lg:p-8 flex flex-col gap-5`}
           >
-            <header className="h-12 flex items-center justify-between flex-shrink-0 border-b border-[#121216]/10 pb-2">
+            <header className="h-14 flex items-center justify-between flex-shrink-0 border-b border-[#121216]/10 pb-2">
               <div className="flex items-center gap-2.5">
                 <MiniLogo />
-                <span className="font-extrabold text-base sm:text-lg tracking-tight">
+                <span className="font-extrabold text-lg sm:text-xl tracking-tight">
                   <Wordmark />
                 </span>
-                <span className="hidden md:inline-block ml-1 px-2.5 py-0.5 rounded-full bg-[#FAF3E8] border border-[#E6C79C] text-xs font-bold text-[#8A5F2B]">
+                <span className="hidden md:inline-block ml-1 px-2.5 py-0.5 rounded-full bg-[#FAF3E8] border border-[#E6C79C] text-sm font-bold text-[#8A5F2B]">
                   Skrining AI
                 </span>
               </div>
             </header>
 
-            <div className="space-y-3 flex-shrink-0">
+            <div className="flex-1 grid grid-cols-1 gap-5 @4xl:grid-cols-2 @4xl:gap-8 @4xl:items-start">
+            <div className="space-y-5">
               <div>
                 <div
                   id="compactUploadBar"
@@ -266,7 +273,7 @@ export default function Screening({ notifyToast }: Props) {
                   onDragLeave={handleBarDragLeave}
                   onDrop={handleBarDrop}
                   aria-describedby="uploadTips"
-                  className={`min-h-[74px] rounded-2xl border border-dashed hover:border-[#121216] px-3 sm:px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-all ${
+                  className={`min-h-[88px] rounded-2xl border border-dashed hover:border-[#121216] px-3.5 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-all ${
                     photoError
                       ? 'bg-rose-50 border-rose-400'
                       : dragOver
@@ -290,7 +297,7 @@ export default function Screening({ notifyToast }: Props) {
                         type="button"
                         onClick={openFilePicker}
                         aria-label="Unggah foto"
-                        className="w-11 h-11 rounded-xl bg-white hover:bg-[#121216] text-[#121216] hover:text-[#F4DAB8] border border-[#121216]/15 shadow-xs flex items-center justify-center flex-shrink-0 transition cursor-pointer"
+                        className="w-14 h-14 rounded-xl bg-white hover:bg-[#121216] text-[#121216] hover:text-[#F4DAB8] border border-[#121216]/15 shadow-xs flex items-center justify-center flex-shrink-0 transition cursor-pointer"
                       >
                         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -301,17 +308,17 @@ export default function Screening({ notifyToast }: Props) {
                     ) : (
                       <div
                         id="thumbPreviewWrap"
-                        className="relative w-11 h-11 rounded-xl overflow-hidden border border-[#121216]/20 shadow-xs flex-shrink-0 bg-white"
+                        className="relative w-14 h-14 rounded-xl overflow-hidden border border-[#121216]/20 shadow-xs flex-shrink-0 bg-white"
                       >
                         <img id="thumbPreviewImg" src={previewUrl} alt="Pratinjau foto" className="w-full h-full object-cover" />
                       </div>
                     )}
 
                     <div onClick={openFilePicker} className="min-w-0 flex-1 cursor-pointer">
-                      <p id="uploadBarTitle" className="text-sm font-bold text-[#121216] truncate">
+                      <p id="uploadBarTitle" className="text-base font-bold text-[#121216] truncate">
                         {file ? (isSample ? 'Foto contoh' : file.name) : 'Unggah foto'}
                       </p>
-                      <p id="uploadBarHint" className="text-xs text-[#5C574F] truncate">
+                      <p id="uploadBarHint" className="text-sm text-[#5C574F] truncate">
                         {file ? 'Foto siap dianalisis' : 'Pilih atau seret foto (JPG, PNG, maks. 10 MB)'}
                       </p>
                     </div>
@@ -336,7 +343,7 @@ export default function Screening({ notifyToast }: Props) {
                   <button
                     type="button"
                     onClick={() => setCameraOpen(true)}
-                    className="h-11 sm:h-10 px-4 justify-center rounded-xl bg-white hover:bg-[#121216] text-[#121216] hover:text-[#F4DAB8] border border-[#121216]/15 flex items-center gap-2 text-sm font-semibold shadow-2xs transition cursor-pointer flex-shrink-0"
+                    className="h-12 px-5 justify-center rounded-xl bg-white hover:bg-[#121216] text-[#121216] hover:text-[#F4DAB8] border border-[#121216]/15 flex items-center gap-2 text-base font-semibold shadow-2xs transition cursor-pointer flex-shrink-0"
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                       <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
@@ -353,14 +360,14 @@ export default function Screening({ notifyToast }: Props) {
                 )}
 
                 <div id="uploadTips" className="mt-2 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-x-4 gap-y-1">
-                  <p className="text-xs text-[#5C574F] leading-relaxed">
+                  <p className="text-sm text-[#5C574F] leading-relaxed">
                     Foto dari jarak 10–15 cm, di tempat terang tanpa lampu kilat, fokus tepat pada lesi. Foto hanya dipakai untuk analisis dan
                     tidak disimpan.
                   </p>
                   <button
                     type="button"
                     onClick={loadSamplePhoto}
-                    className="self-start min-h-8 text-xs font-semibold text-[#8A5F2B] underline underline-offset-2 decoration-[#B58143]/50 hover:text-[#121216] whitespace-nowrap cursor-pointer"
+                    className="self-start min-h-10 text-sm font-semibold text-[#8A5F2B] underline underline-offset-2 decoration-[#B58143]/50 hover:text-[#121216] whitespace-nowrap cursor-pointer"
                   >
                     Pakai foto contoh
                   </button>
@@ -462,7 +469,7 @@ export default function Screening({ notifyToast }: Props) {
                           aria-checked={active}
                           data-sex={o.value}
                           onClick={() => setSelectedSex(o.value)}
-                          className={`sex-pill h-10 sm:h-9 px-1 rounded-lg text-sm font-semibold leading-tight transition cursor-pointer ${
+                          className={`sex-pill h-11 px-1 rounded-lg text-sm sm:text-base font-semibold leading-tight transition cursor-pointer ${
                             active ? 'bg-[#121216] text-[#F4DAB8] shadow-xs' : 'text-[#5C574F] hover:text-[#121216]'
                           }`}
                         >
@@ -481,7 +488,7 @@ export default function Screening({ notifyToast }: Props) {
                     type="button"
                     onClick={runSkinAnalysis}
                     disabled={loading}
-                    className="flex-1 h-11 px-4 rounded-xl bg-[#121216] hover:bg-[#23232A] text-[#F4DAB8] font-bold text-sm tracking-wide shadow-[0_10px_24px_-6px_rgba(18,18,22,0.32)] flex items-center justify-center gap-2 transition cursor-pointer disabled:cursor-wait"
+                    className="flex-1 h-13 px-5 rounded-xl bg-[#121216] hover:bg-[#23232A] text-[#F4DAB8] font-bold text-base tracking-wide shadow-[0_10px_24px_-6px_rgba(18,18,22,0.32)] flex items-center justify-center gap-2 transition cursor-pointer disabled:cursor-wait"
                   >
                     {loading && <span id="btnSpinner" className="w-4 h-4 rounded-full border-2 border-[#F4DAB8] border-t-transparent animate-spin" />}
                     <span id="btnText">{loading ? 'Menganalisis...' : 'Analisis Sekarang'}</span>
@@ -492,10 +499,10 @@ export default function Screening({ notifyToast }: Props) {
                     onClick={resetFormState}
                     title={confirmReset ? 'Klik lagi untuk menghapus' : 'Hapus foto, data, dan hasil'}
                     aria-label={confirmReset ? 'Klik lagi untuk menghapus semua' : 'Hapus foto, data, dan hasil'}
-                    className={`h-11 rounded-xl border flex items-center justify-center gap-1.5 flex-shrink-0 transition cursor-pointer ${
+                    className={`h-13 rounded-xl border flex items-center justify-center gap-1.5 flex-shrink-0 transition cursor-pointer ${
                       confirmReset
                         ? 'px-3 bg-rose-600 hover:bg-rose-700 border-rose-600 text-white text-sm font-semibold'
-                        : 'w-11 bg-[#FBF7F0] hover:bg-[#F2E3CA] border-[#121216]/15 text-[#121216]'
+                        : 'w-13 bg-[#FBF7F0] hover:bg-[#F2E3CA] border-[#121216]/15 text-[#121216]'
                     }`}
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -508,7 +515,7 @@ export default function Screening({ notifyToast }: Props) {
 
                 <div aria-live="polite">
                   {loading && (
-                    <p className="text-xs text-[#5C574F]">
+                    <p className="text-sm text-[#5C574F]">
                       Biasanya beberapa detik. Kalau server baru dinyalakan, bisa sampai 1 menit.
                     </p>
                   )}
@@ -538,9 +545,10 @@ export default function Screening({ notifyToast }: Props) {
               )}
             </div>
 
-            <div aria-live="polite">
-              {result && (
+            <div aria-live="polite" className="@4xl:sticky @4xl:top-0">
+              {result ? (
                 <ResultCard
+                  key={result.status + profil + (previewUrl ?? '')}
                   result={result}
                   profil={profil}
                   photoUrl={previewUrl}
@@ -548,7 +556,10 @@ export default function Screening({ notifyToast }: Props) {
                   onRetake={() => setCameraOpen(true)}
                   onUploadOther={openFilePicker}
                 />
+              ) : (
+                <ResultPlaceholder loading={loading} />
               )}
+            </div>
             </div>
           </section>
         </div>

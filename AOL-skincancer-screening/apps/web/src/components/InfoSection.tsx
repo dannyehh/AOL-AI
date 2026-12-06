@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useReveal } from '../lib/useReveal';
 
 interface Tone {
   skin: string;
@@ -99,14 +100,17 @@ const LIMITS = [
 ];
 
 export default function InfoSection({ versiModel }: { versiModel: string | null }) {
+  const [leftRef, leftVisible] = useReveal<HTMLDivElement>();
+  const [rightRef, rightVisible] = useReveal<HTMLDivElement>();
+
   return (
     <section id="page-3" aria-labelledby="infoHeading" className="snap-start bg-white border-t border-[#121216]/10">
-      <div className="max-w-[1120px] mx-auto px-5 sm:px-8 py-14 sm:py-20 grid gap-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
-        <div>
-          <h2 id="infoHeading" className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#121216] text-balance">
+      <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-14 sm:py-20 grid gap-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
+        <div ref={leftRef} className={`reveal ${leftVisible ? 'is-visible' : ''}`}>
+          <h2 id="infoHeading" className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#121216] text-balance">
             Kenali tanda lesi yang perlu diperiksa
           </h2>
-          <p className="mt-3 text-base text-[#4A463F] leading-relaxed max-w-[56ch]">
+          <p className="mt-3 text-lg text-[#4A463F] leading-relaxed max-w-[56ch]">
             Dokter kulit memakai aturan ABCDE untuk menilai tahi lalat atau bercak. Pada gambar, bentuk di kiri umumnya biasa, bentuk di
             kanan perlu diperiksa.
           </p>
@@ -116,55 +120,55 @@ export default function InfoSection({ versiModel }: { versiModel: string | null 
               <li key={s.letter} className="py-4 flex items-center gap-4 sm:gap-5">
                 <SignIllustration tone={TONES[i]} concern={s.concern(TONES[i])} />
                 <div className="min-w-0">
-                  <h3 className="text-base font-bold text-[#121216]">
+                  <h3 className="text-lg font-bold text-[#121216]">
                     <span className="text-[#8A5F2B] mr-1.5">{s.letter}</span>
                     {s.title}
                   </h3>
-                  <p className="mt-0.5 text-sm text-[#4A463F] leading-relaxed">{s.body}</p>
+                  <p className="mt-0.5 text-base text-[#4A463F] leading-relaxed">{s.body}</p>
                 </div>
               </li>
             ))}
           </ol>
 
-          <p className="mt-5 text-sm text-[#4A463F] leading-relaxed max-w-[60ch]">
+          <p className="mt-5 text-base text-[#4A463F] leading-relaxed max-w-[60ch]">
             <span className="font-semibold text-[#121216]">Pada kulit sawo matang dan gelap,</span> periksa juga telapak tangan, telapak kaki,
             dan bagian bawah kuku. Lesi di area ini lebih sering terlambat disadari.
           </p>
         </div>
 
-        <div className="space-y-10">
+        <div ref={rightRef} className={`reveal ${rightVisible ? 'is-visible' : ''} space-y-10`} style={{ transitionDelay: '120ms' }}>
           <div className="rounded-2xl bg-rose-50 border border-rose-200 p-5 sm:p-6">
-            <h2 className="text-lg font-extrabold text-rose-900">Langsung ke dokter kulit jika</h2>
+            <h2 className="text-xl font-extrabold text-rose-900">Langsung ke dokter kulit jika</h2>
             <ul className="mt-3 space-y-2">
               {RED_FLAGS.map((f) => (
-                <li key={f} className="flex gap-2.5 text-sm text-rose-950 leading-relaxed">
+                <li key={f} className="flex gap-2.5 text-base text-rose-950 leading-relaxed">
                   <span className="mt-2 w-1.5 h-1.5 rounded-full bg-rose-600 flex-shrink-0" aria-hidden="true" />
                   {f}
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-sm text-rose-900">
+            <p className="mt-3 text-base text-rose-900">
               Cari dokter spesialis dermatologi, venereologi, dan estetika (Sp.DVE) di rumah sakit atau klinik terdekat.
             </p>
           </div>
 
           <div>
-            <h2 className="text-lg font-extrabold text-[#121216]">Yang perlu kamu tahu tentang model ini</h2>
+            <h2 className="text-xl font-extrabold text-[#121216]">Yang perlu kamu tahu tentang model ini</h2>
             <ul className="mt-3 space-y-2.5">
               {LIMITS.map((l) => (
-                <li key={l} className="flex gap-2.5 text-sm text-[#4A463F] leading-relaxed">
+                <li key={l} className="flex gap-2.5 text-base text-[#4A463F] leading-relaxed">
                   <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#B58143] flex-shrink-0" aria-hidden="true" />
                   {l}
                 </li>
               ))}
             </ul>
-            {versiModel && <p className="mt-3 text-xs text-[#5C574F]">Versi model: {versiModel}</p>}
+            {versiModel && <p className="mt-3 text-sm text-[#5C574F]">Versi model: {versiModel}</p>}
           </div>
         </div>
       </div>
 
       <footer className="border-t border-[#121216]/10 bg-[#FBF7F0]">
-        <div className="max-w-[1120px] mx-auto px-5 sm:px-8 py-6 text-xs text-[#5C574F] leading-relaxed space-y-1">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-6 text-sm text-[#5C574F] leading-relaxed space-y-1">
           <p>
             <span className="font-semibold text-[#121216]">SkinSight</span> adalah prototipe AoL mata kuliah Artificial Intelligence, BINUS
             University. Bukan alat diagnosis; selalu konfirmasi ke dokter.

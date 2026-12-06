@@ -42,7 +42,7 @@ function downloadSummary(result: PredictResponse, profil: string) {
 }
 
 const actionBtn =
-  'min-h-10 px-3.5 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B58143]';
+  'min-h-11 px-4 rounded-xl text-base font-semibold inline-flex items-center justify-center gap-2 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B58143]';
 
 export default function ResultCard({ result, profil, photoUrl, isSample, onRetake, onUploadOther }: Props) {
   const style = STATUS_STYLE[result.status];
@@ -60,10 +60,10 @@ export default function ResultCard({ result, profil, photoUrl, isSample, onRetak
   return (
     <div
       id="inlineResultCard"
-      className="result-reveal scroll-mb-28 lg:scroll-mb-0 rounded-2xl bg-[#FBF7F0] border border-[#E6C79C] p-4 space-y-3.5 flex-shrink-0"
+      className="result-reveal scroll-mb-28 lg:scroll-mb-0 rounded-2xl bg-[#FBF7F0] border border-[#E6C79C] p-5 sm:p-6 space-y-4 flex-shrink-0"
     >
       {isSample && (
-        <p className="rounded-xl bg-[#F2E3CA] text-[#121216] text-sm font-semibold px-3 py-2">
+        <p className="rounded-xl bg-[#F2E3CA] text-[#121216] text-base font-semibold px-4 py-2.5">
           Ini hasil untuk foto contoh, bukan fotomu.
         </p>
       )}
@@ -73,7 +73,7 @@ export default function ResultCard({ result, profil, photoUrl, isSample, onRetak
           <img
             src={photoUrl}
             alt="Foto yang dianalisis"
-            className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover border border-[#121216]/15 flex-shrink-0 bg-white"
+            className="w-20 h-20 sm:w-28 sm:h-28 rounded-xl object-cover border border-[#121216]/15 flex-shrink-0 bg-white"
           />
         )}
         <div className="min-w-0 space-y-1.5">
@@ -82,12 +82,12 @@ export default function ResultCard({ result, profil, photoUrl, isSample, onRetak
               {style.label}
             </span>
             {result.tingkat_keyakinan && (
-              <span className="text-xs font-medium text-[#5C574F]">
+              <span className="text-sm font-medium text-[#5C574F]">
                 {KEYAKINAN_LABEL[result.tingkat_keyakinan]} mengenali jenis lesi ini
               </span>
             )}
           </div>
-          <p id="resultSaran" className="text-base font-semibold text-[#121216] leading-snug text-pretty">
+          <p id="resultSaran" className="text-lg sm:text-xl font-semibold text-[#121216] leading-snug text-pretty">
             {result.saran}
           </p>
         </div>
@@ -96,7 +96,7 @@ export default function ResultCard({ result, profil, photoUrl, isSample, onRetak
       {invalid ? (
         <div className="space-y-3">
           {alasan && (
-            <p className="text-sm text-[#121216]">
+            <p className="text-base text-[#121216]">
               <span className="font-semibold">Alasan:</span> {alasan}
             </p>
           )}
@@ -122,39 +122,39 @@ export default function ResultCard({ result, profil, photoUrl, isSample, onRetak
           {result.risiko_ganas !== null && (
             <div className="space-y-1.5">
               <div className="flex items-baseline justify-between gap-3">
-                <span className="text-sm font-semibold text-[#121216]">Kemiripan dengan lesi ganas</span>
-                <span id="statSkor" className={`text-base font-extrabold tabular-nums ${style.text}`}>
+                <span className="text-base font-semibold text-[#121216]">Kemiripan dengan lesi ganas</span>
+                <span id="statSkor" className={`text-2xl font-extrabold tabular-nums ${style.text}`}>
                   {pct(risk)}
                 </span>
               </div>
               <div
-                className="h-2.5 rounded-full bg-[#121216]/10 overflow-hidden"
+                className="h-3 rounded-full bg-[#121216]/10 overflow-hidden"
                 role="img"
                 aria-label={`Kemiripan dengan lesi ganas ${pct(risk)}`}
               >
                 <div id="resultRiskBar" className={`h-full rounded-full ${style.bar} transition-all duration-500`} style={{ width: pct(risk) }} />
               </div>
-              <p className="text-xs text-[#5C574F]">{SKOR_INFO}</p>
+              <p className="text-sm text-[#5C574F]">{SKOR_INFO}</p>
             </div>
           )}
 
           <dl className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-x-6 gap-y-2.5 border-t border-[#121216]/10 pt-3">
             <div>
-              <dt className="text-xs font-medium text-[#5C574F]">Paling mirip dengan</dt>
-              <dd id="statIndikasi" className="text-sm font-bold text-[#121216] leading-snug break-words mt-0.5">
+              <dt className="text-sm font-medium text-[#5C574F]">Paling mirip dengan</dt>
+              <dd id="statIndikasi" className="text-base font-bold text-[#121216] leading-snug break-words mt-0.5">
                 {result.nama_kelas ?? '-'}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-medium text-[#5C574F]">Data yang kamu isi</dt>
-              <dd id="statProfil" className="text-sm font-bold text-[#121216] leading-snug break-words mt-0.5">
+              <dt className="text-sm font-medium text-[#5C574F]">Data yang kamu isi</dt>
+              <dd id="statProfil" className="text-base font-bold text-[#121216] leading-snug break-words mt-0.5">
                 {profil}
               </dd>
             </div>
           </dl>
 
           {probs.length > 0 && (
-            <details className="group text-sm text-[#5C574F]">
+            <details className="group text-base text-[#5C574F]">
               <summary className="cursor-pointer font-semibold hover:text-[#121216] list-none min-h-10 inline-flex items-center gap-1.5">
                 <svg className="w-3.5 h-3.5 transition-transform group-open:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <polyline points="9 6 15 12 9 18" />
@@ -170,7 +170,7 @@ export default function ResultCard({ result, profil, photoUrl, isSample, onRetak
                   </li>
                 ))}
               </ul>
-              <p className="mt-1.5 text-xs">{KEYAKINAN_INFO}</p>
+              <p className="mt-1.5 text-sm">{KEYAKINAN_INFO}</p>
             </details>
           )}
 
@@ -189,7 +189,7 @@ export default function ResultCard({ result, profil, photoUrl, isSample, onRetak
         </>
       )}
 
-      <p className="text-xs text-[#5C574F] leading-snug border-t border-[#121216]/10 pt-2.5">{result.disclaimer}</p>
+      <p className="text-sm text-[#5C574F] leading-snug border-t border-[#121216]/10 pt-3">{result.disclaimer}</p>
     </div>
   );
 }

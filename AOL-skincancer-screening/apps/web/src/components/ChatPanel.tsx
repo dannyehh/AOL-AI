@@ -34,7 +34,7 @@ function renderRich(text: string): ReactNode[] {
 
 function BotAvatar() {
   return (
-    <div aria-hidden="true" className="w-6 h-6 rounded-lg bg-[#121216] text-[#F4DAB8] font-extrabold text-[10px] flex items-center justify-center flex-shrink-0 mt-0.5">
+    <div aria-hidden="true" className="w-7 h-7 rounded-lg bg-[#121216] text-[#F4DAB8] font-extrabold text-[10px] flex items-center justify-center flex-shrink-0 mt-0.5">
       SS
     </div>
   );
@@ -106,7 +106,7 @@ export default function ChatPanel({ messages, typing, onSend, onHide, variant }:
           ? `fixed inset-x-0 bottom-0 z-40 flex flex-col overflow-hidden rounded-t-3xl bg-white border-t border-[#121216]/10 shadow-[0_-12px_36px_-12px_rgba(18,18,22,0.22)] ${
               dragging ? '' : 'transition-[height] duration-300 ease-out'
             }`
-          : 'chatbot-pillar result-reveal w-[420px] xl:w-[480px] max-w-[42vw] min-w-[320px] h-full flex flex-col flex-shrink-0 overflow-hidden'
+          : 'chatbot-pillar chat-slide-in w-[440px] xl:w-[520px] 2xl:w-[600px] max-w-[44vw] min-w-[340px] h-full flex flex-col flex-shrink-0 overflow-hidden'
       }
       style={isSheet ? { height: sheetH, paddingBottom: 'env(safe-area-inset-bottom)' } : undefined}
     >
@@ -143,12 +143,12 @@ export default function ChatPanel({ messages, typing, onSend, onHide, variant }:
         }`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-[#F2E3CA] border border-[#E6C79C] flex items-center justify-center flex-shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#F2E3CA] border border-[#E6C79C] flex items-center justify-center flex-shrink-0">
             <RibbonIcon />
           </div>
           <div className="min-w-0">
-            <h2 className="text-sm font-bold text-[#121216] truncate">SkinSight Assistant</h2>
-            <p className="text-xs text-[#5C574F] truncate">
+            <h2 className="text-base font-bold text-[#121216] truncate">SkinSight Assistant</h2>
+            <p className="text-sm text-[#5C574F] truncate">
               {isSheet && collapsed ? 'Tarik ke atas untuk bertanya' : 'Asisten AI · bukan dokter'}
             </p>
           </div>
@@ -168,10 +168,10 @@ export default function ChatPanel({ messages, typing, onSend, onHide, variant }:
         </button>
       </div>
 
-      <div id="chatFeed" ref={feedRef} className={`flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3 text-sm bg-white ${bodyHidden}`}>
+      <div id="chatFeed" ref={feedRef} className={`flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 lg:p-5 space-y-4 text-[15px] lg:text-base bg-white ${bodyHidden}`}>
         <div className="flex items-start gap-2">
           <BotAvatar />
-          <div className="rounded-2xl rounded-tl-sm bg-[#F6F3EE] border border-[#121216]/8 px-3 py-2 text-[#18181C] leading-relaxed">
+          <div className="rounded-2xl rounded-tl-sm bg-[#F6F3EE] border border-[#121216]/8 px-4 py-2.5 text-[#18181C] leading-relaxed">
             {WELCOME_TEXT}
           </div>
         </div>
@@ -179,14 +179,14 @@ export default function ChatPanel({ messages, typing, onSend, onHide, variant }:
         {messages.map((m, i) =>
           m.from === 'user' ? (
             <div key={i} className="flex justify-end">
-              <div className="rounded-2xl rounded-tr-sm bg-[#F3E3CA] text-[#121216] font-semibold px-3 py-2 max-w-[85%] leading-relaxed whitespace-pre-line">
+              <div className="rounded-2xl rounded-tr-sm bg-[#F3E3CA] text-[#121216] font-semibold px-4 py-2.5 max-w-[85%] leading-relaxed whitespace-pre-line">
                 {m.text}
               </div>
             </div>
           ) : (
             <div key={i} className="flex items-start gap-2">
               <BotAvatar />
-              <div className="rounded-2xl rounded-tl-sm bg-[#F6F3EE] border border-[#121216]/8 px-3 py-2 text-[#18181C] max-w-[86%] leading-relaxed whitespace-pre-line">
+              <div className="rounded-2xl rounded-tl-sm bg-[#F6F3EE] border border-[#121216]/8 px-4 py-2.5 text-[#18181C] max-w-[88%] leading-relaxed whitespace-pre-line">
                 {renderRich(m.text)}
                 {m.note && <span className="block mt-1 text-xs text-[#5C574F]">{m.note}</span>}
               </div>
@@ -206,21 +206,21 @@ export default function ChatPanel({ messages, typing, onSend, onHide, variant }:
         )}
       </div>
 
-      <div className={`px-3 py-2 border-t border-[#121216]/8 bg-[#FBF7F0] flex flex-wrap gap-1.5 flex-shrink-0 ${bodyHidden}`}>
+      <div className={`px-4 py-2.5 border-t border-[#121216]/8 bg-[#FBF7F0] flex flex-wrap gap-2 flex-shrink-0 ${bodyHidden}`}>
         {QUICK_PROMPTS.map((p) => (
           <button
             key={p}
             type="button"
             disabled={typing}
             onClick={() => onSend(p)}
-            className="min-h-10 sm:min-h-9 px-3 py-1 rounded-full bg-white hover:bg-[#121216] text-[#121216] hover:text-[#F4DAB8] border border-[#121216]/12 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+            className="min-h-10 sm:min-h-9 px-3 py-1 rounded-full bg-white hover:bg-[#121216] text-[#121216] hover:text-[#F4DAB8] border border-[#121216]/12 text-sm font-semibold transition cursor-pointer disabled:opacity-50"
           >
             {p}
           </button>
         ))}
       </div>
 
-      <form onSubmit={handleChatSend} className={`p-2.5 border-t border-[#121216]/10 bg-white flex items-center gap-2 flex-shrink-0 ${bodyHidden}`}>
+      <form onSubmit={handleChatSend} className={`p-3 border-t border-[#121216]/10 bg-white flex items-center gap-2 flex-shrink-0 ${bodyHidden}`}>
         <input
           id="chatInputBox"
           type="text"
@@ -229,13 +229,13 @@ export default function ChatPanel({ messages, typing, onSend, onHide, variant }:
           onChange={(e) => setInput(e.target.value)}
           placeholder="Tulis pertanyaan..."
           aria-label="Tulis pertanyaan"
-          className="flex-1 min-w-0 h-10 px-3 rounded-xl bg-[#FBF7F0] border border-[#121216]/15 focus:border-[#121216] focus:bg-white text-base sm:text-sm text-[#121216] placeholder-[#8E877B] focus:outline-none transition"
+          className="flex-1 min-w-0 h-12 px-4 rounded-xl bg-[#FBF7F0] border border-[#121216]/15 focus:border-[#121216] focus:bg-white text-base text-[#121216] placeholder-[#8E877B] focus:outline-none transition"
         />
         <button
           type="submit"
           aria-label="Kirim pesan"
           disabled={typing}
-          className="w-10 h-10 rounded-xl bg-[#121216] hover:bg-[#23232A] text-[#F4DAB8] flex items-center justify-center flex-shrink-0 transition cursor-pointer disabled:opacity-60"
+          className="w-12 h-12 rounded-xl bg-[#121216] hover:bg-[#23232A] text-[#F4DAB8] flex items-center justify-center flex-shrink-0 transition cursor-pointer disabled:opacity-60"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
             <line x1="22" y1="2" x2="11" y2="13" />

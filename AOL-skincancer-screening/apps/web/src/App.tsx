@@ -19,7 +19,7 @@ export default function App() {
   }, [toast]);
 
   return (
-    <div className="antialiased selection:bg-[#F2E3CA] selection:text-[#121216]">
+    <div className="app-bg antialiased selection:bg-[#F2E3CA] selection:text-[#121216]">
       <Hero onStart={() => scrollToSection('page-2')} />
       <Screening notifyToast={notifyToast} />
 

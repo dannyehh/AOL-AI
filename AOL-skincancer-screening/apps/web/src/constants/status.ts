@@ -7,7 +7,7 @@ export interface StatusStyle {
   text: string;
 }
 
-const BADGE = 'px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide border';
+const BADGE = 'px-3 py-0.5 rounded-full text-sm font-bold tracking-wide border';
 
 export const STATUS_STYLE: Record<Status, StatusStyle> = {
   RISIKO_TINGGI: {
