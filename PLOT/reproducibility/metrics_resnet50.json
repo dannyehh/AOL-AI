@@ -1,0 +1,191 @@
+{
+  "arch": "resnet50",
+  "ref_arch": "efficientnet_b2",
+  "folds_available": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "complete": true,
+  "folds_md5": "d50d0503d2ff0803eea310540b675567",
+  "train_config": {
+    "SEED": 42,
+    "ARCH": "resnet50",
+    "IMG_H": 288,
+    "IMG_W": 384,
+    "EPOCHS": 20,
+    "WARMUP_EPOCHS": 1,
+    "BATCH_SIZE": 32,
+    "LR_BACKBONE": 0.0002,
+    "LR_HEAD": 0.001,
+    "MIN_LR_RATIO": 0.01,
+    "WEIGHT_DECAY": 0.01,
+    "GRAD_CLIP": 1.0,
+    "DROP_RATE": 0.3,
+    "DROP_PATH_RATE": 0.2,
+    "LABEL_SMOOTHING": 0.0,
+    "IMBALANCE_MODE": "loss_weights",
+    "CLASS_WEIGHT_POWER": 0.75,
+    "USE_EMA": true,
+    "EMA_DECAY": 0.998,
+    "RRC_AREA_MIN": 0.65,
+    "TTA_MODE": "none",
+    "QUICK_TEST": false
+  },
+  "train_times": {
+    "fold_0_minutes": 41.94,
+    "fold_1_minutes": 42.23,
+    "fold_2_minutes": 42.12,
+    "fold_3_minutes": 42.49,
+    "fold_4_minutes": 138.11
+  },
+  "total_session_minutes": 111.78,
+  "temperature": {
+    "EfficientNet-B2": 3.605598,
+    "ResNet-50": 1.864235
+  },
+  "metrics": {
+    "OOF EfficientNet-B2": {
+      "acc": 0.7980022197558269,
+      "bal_acc": 0.6651605048546241,
+      "macro_f1": 0.668468058711251,
+      "mel_recall": 0.7197197197197197,
+      "malignant_sensitivity_argmax": 0.706182643221781,
+      "malignant_specificity_argmax": 0.8943010901062509,
+      "auc_malignant_vs_benign": 0.9133591845190934,
+      "sens_at_spec_80": 0.8479863868406126,
+      "auc_macro_ovr": 0.9615440278794731,
+      "log_loss": 0.5470280402310662,
+      "brier": 0.28096001069079296,
+      "ece": 0.01323184213730548
+    },
+    "OOF ResNet-50": {
+      "acc": 0.7329633740288568,
+      "bal_acc": 0.6596690959901731,
+      "macro_f1": 0.6244915602865362,
+      "mel_recall": 0.7687687687687688,
+      "malignant_sensitivity_argmax": 0.7379466817923993,
+      "malignant_specificity_argmax": 0.8364840623706361,
+      "auc_malignant_vs_benign": 0.8952020438210551,
+      "sens_at_spec_80": 0.8082813386273398,
+      "auc_macro_ovr": 0.952825432741473,
+      "log_loss": 0.6829065351734592,
+      "brier": 0.35895629017863057,
+      "ece": 0.01903775169925916
+    },
+    "TEST EfficientNet-B2": {
+      "acc": 0.83681592039801,
+      "bal_acc": 0.7040789016801371,
+      "macro_f1": 0.7325539427342049,
+      "mel_recall": 0.7807017543859649,
+      "malignant_sensitivity_argmax": 0.7958115183246073,
+      "malignant_specificity_argmax": 0.8968058968058968,
+      "auc_malignant_vs_benign": 0.9399899661679766,
+      "sens_at_spec_80": 0.9214659685863874,
+      "auc_macro_ovr": 0.970944035491808,
+      "log_loss": 0.4373946472558625,
+      "brier": 0.22767794145751122,
+      "ece": 0.02729520753811351
+    },
+    "TEST ResNet-50": {
+      "acc": 0.7621890547263681,
+      "bal_acc": 0.692603921246512,
+      "macro_f1": 0.6826756334447442,
+      "mel_recall": 0.7719298245614035,
+      "malignant_sensitivity_argmax": 0.7801047120418848,
+      "malignant_specificity_argmax": 0.8341523341523341,
+      "auc_malignant_vs_benign": 0.9239808585358323,
+      "sens_at_spec_80": 0.8586387434554974,
+      "auc_macro_ovr": 0.9661270726810604,
+      "log_loss": 0.5769084416876306,
+      "brier": 0.30922124213215924,
+      "ece": 0.04550979336231442
+    }
+  },
+  "bootstrap": [
+    {
+      "set": "OOF",
+      "metrik": "acc",
+      "selisih (ResNet50 - EffNetB2)": -0.065,
+      "CI95 bawah": -0.0754,
+      "CI95 atas": -0.0552,
+      "keterangan": "EfficientNet-B2 lebih baik"
+    },
+    {
+      "set": "OOF",
+      "metrik": "macro_f1",
+      "selisih (ResNet50 - EffNetB2)": -0.044,
+      "CI95 bawah": -0.0661,
+      "CI95 atas": -0.023,
+      "keterangan": "EfficientNet-B2 lebih baik"
+    },
+    {
+      "set": "OOF",
+      "metrik": "auc_malignant_vs_benign",
+      "selisih (ResNet50 - EffNetB2)": -0.0182,
+      "CI95 bawah": -0.0255,
+      "CI95 atas": -0.0113,
+      "keterangan": "EfficientNet-B2 lebih baik"
+    },
+    {
+      "set": "OOF",
+      "metrik": "log_loss",
+      "selisih (ResNet50 - EffNetB2)": 0.1359,
+      "CI95 bawah": 0.12,
+      "CI95 atas": 0.1536,
+      "keterangan": "EfficientNet-B2 lebih baik"
+    },
+    {
+      "set": "TEST",
+      "metrik": "acc",
+      "selisih (ResNet50 - EffNetB2)": -0.0746,
+      "CI95 bawah": -0.1031,
+      "CI95 atas": -0.0472,
+      "keterangan": "EfficientNet-B2 lebih baik"
+    },
+    {
+      "set": "TEST",
+      "metrik": "macro_f1",
+      "selisih (ResNet50 - EffNetB2)": -0.0499,
+      "CI95 bawah": -0.1123,
+      "CI95 atas": 0.0068,
+      "keterangan": "tidak beda nyata"
+    },
+    {
+      "set": "TEST",
+      "metrik": "auc_malignant_vs_benign",
+      "selisih (ResNet50 - EffNetB2)": -0.016,
+      "CI95 bawah": -0.0305,
+      "CI95 atas": -0.0022,
+      "keterangan": "EfficientNet-B2 lebih baik"
+    },
+    {
+      "set": "TEST",
+      "metrik": "log_loss",
+      "selisih (ResNet50 - EffNetB2)": 0.1395,
+      "CI95 bawah": 0.1002,
+      "CI95 atas": 0.1786,
+      "keterangan": "EfficientNet-B2 lebih baik"
+    }
+  ],
+  "efisiensi": {
+    "EfficientNet-B2": {
+      "Jumlah parameter (juta)": 7.71,
+      "Ukuran 1 fold .pth (MB)": 29.84,
+      "Estimasi 5 fold .pth (MB)": 149.2,
+      "Latency CPU 1 gambar (ms)": 105.31,
+      "Estimasi CPU 5 fold 1 gambar (ms)": 526.6,
+      "Latency GPU batch-32 FP16 (ms)": null
+    },
+    "ResNet-50": {
+      "Jumlah parameter (juta)": 23.52,
+      "Ukuran 1 fold .pth (MB)": 90.03,
+      "Estimasi 5 fold .pth (MB)": 450.2,
+      "Latency CPU 1 gambar (ms)": 235.01,
+      "Estimasi CPU 5 fold 1 gambar (ms)": 1175.1,
+      "Latency GPU batch-32 FP16 (ms)": null
+    }
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "folds_md5": "d50d0503d2ff0803eea310540b675567",
+  "lightgbm_version": "4.6.0",
+  "param_grid": {
+    "max_depth": [
+      2,
+      3,
+      4
+    ],
+    "n_estimators": [
+      150,
+      300
+    ],
+    "min_child_samples": [
+      5,
+      20
+    ],
+    "learning_rate": [
+      0.05
+    ]
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "params": {
+        "max_depth": 2,
+        "n_estimators": 150,
+        "min_child_samples": 20,
+        "learning_rate": 0.05
+      },
+      "inner_logloss": 0.9134505991421329,
+      "heldout_logloss": 0.9216477993447852,
+      "heldout_macro_f1": 0.18206656451094252
+    },
+    {
+      "fold": 1,
+      "params": {
+        "max_depth": 2,
+        "n_estimators": 150,
+        "min_child_samples": 5,
+        "learning_rate": 0.05
+      },
+      "inner_logloss": 0.9280910582550798,
+      "heldout_logloss": 0.9041025866368565,
+      "heldout_macro_f1": 0.20344295854706348
+    },
+    {
+      "fold": 2,
+      "params": {
+        "max_depth": 2,
+        "n_estimators": 150,
+        "min_child_samples": 20,
+        "learning_rate": 0.05
+      },
+      "inner_logloss": 0.915153031146024,
+      "heldout_logloss": 0.9478561423503052,
+      "heldout_macro_f1": 0.17569092872991648
+    },
+    {
+      "fold": 3,
+      "params": {
+        "max_depth": 2,
+        "n_estimators": 150,
+        "min_child_samples": 5,
+        "learning_rate": 0.05
+      },
+      "inner_logloss": 0.9255789555637802,
+      "heldout_logloss": 0.8836819417624516,
+      "heldout_macro_f1": 0.19135234279621624
+    },
+    {
+      "fold": 4,
+      "params": {
+        "max_depth": 2,
+        "n_estimators": 150,
+        "min_child_samples": 20,
+        "learning_rate": 0.05
+      },
+      "inner_logloss": 0.9172181318738263,
+      "heldout_logloss": 0.930632670941213,
+      "heldout_macro_f1": 0.19132421441482997
+    }
+  ],
+  "feature_columns": [
+    "age",
+    "sex_female",
+    "sex_male",
+    "sex_unknown",
+    "localization_abdomen",
+    "localization_acral",
+    "localization_back",
+    "localization_chest",
+    "localization_ear",
+    "localization_face",
+    "localization_foot",
+    "localization_genital",
+    "localization_hand",
+    "localization_lower_extremity",
+    "localization_neck",
+    "localization_scalp",
+    "localization_trunk",
+    "localization_unknown",
+    "localization_upper_extremity"
+  ],
+  "train_minutes": 1.8534659504890443,
+  "temperature": {
+    "XGBoost": 1.0089965004254928,
+    "LightGBM": 1.0107509004285742
+  },
+  "metrics": {
+    "OOF XGBoost": {
+      "acc": 0.6960044395116537,
+      "bal_acc": 0.19611729764077981,
+      "macro_f1": 0.18685956409287563,
+      "mel_recall": 0.04704704704704705,
+      "malignant_sensitivity_argmax": 0.06239364719228588,
+      "malignant_specificity_argmax": 0.98275148337243,
+      "auc_malignant_vs_benign": 0.7877524926503512,
+      "sens_at_spec_80": 0.6398184912081679,
+      "auc_macro_ovr": 0.7689830316457166,
+      "log_loss": 0.916781420863554,
+      "brier": 0.42367659871893504,
+      "ece": 0.011464105900392046
+    },
+    "OOF LightGBM": {
+      "acc": 0.6970033296337403,
+      "bal_acc": 0.1979594799984244,
+      "macro_f1": 0.18912107222721045,
+      "mel_recall": 0.04704704704704705,
+      "malignant_sensitivity_argmax": 0.06239364719228588,
+      "malignant_specificity_argmax": 0.9852352697668001,
+      "auc_malignant_vs_benign": 0.7881307664148937,
+      "sens_at_spec_80": 0.6364152013613159,
+      "auc_macro_ovr": 0.7664494976723871,
+      "log_loss": 0.9180023283119384,
+      "brier": 0.4236964763915104,
+      "ece": 0.014513669314985272
+    },
+    "TEST XGBoost": {
+      "acc": 0.7024875621890547,
+      "bal_acc": 0.20745545248234482,
+      "macro_f1": 0.2004748000983224,
+      "mel_recall": 0.07894736842105263,
+      "malignant_sensitivity_argmax": 0.06806282722513089,
+      "malignant_specificity_argmax": 0.9864864864864865,
+      "auc_malignant_vs_benign": 0.7505692270090176,
+      "sens_at_spec_80": 0.5287958115183246,
+      "auc_macro_ovr": 0.8004507866514322,
+      "log_loss": 0.9290333414364361,
+      "brier": 0.4347848272372645,
+      "ece": 0.06676184664464206
+    },
+    "TEST LightGBM": {
+      "acc": 0.7034825870646766,
+      "bal_acc": 0.20911282171187023,
+      "macro_f1": 0.20679592874786742,
+      "mel_recall": 0.12280701754385964,
+      "malignant_sensitivity_argmax": 0.09947643979057591,
+      "malignant_specificity_argmax": 0.9791154791154791,
+      "auc_malignant_vs_benign": 0.7514504032828639,
+      "sens_at_spec_80": 0.5130890052356021,
+      "auc_macro_ovr": 0.8041505723088076,
+      "log_loss": 0.9274371614292557,
+      "brier": 0.4342913150395445,
+      "ece": 0.05616107063805425
+    }
+  },
+  "efisiensi": {
+    "LightGBM": {
+      "waktu latih fold 0 (detik)": 0.28942610799998647,
+      "waktu prediksi 1005 gambar (ms)": 11.430114000006597,
+      "ukuran model (KB)": 599.8662109375
+    },
+    "XGBoost": {
+      "waktu latih fold 0 (detik)": 1.0768018349999693,
+      "waktu prediksi 1005 gambar (ms)": 13.248040999997102,
+      "ukuran model (KB)": 1483.296875
+    }
+  },
+  "n_boot": 1000
+}

@@ -1,0 +1,221 @@
+{
+  "folds_available": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "complete": true,
+  "temperature": 3.6055978214910684,
+  "oof": {
+    "n": 9010,
+    "acc": 0.7980022197558269,
+    "bal_acc": 0.6651605048546241,
+    "macro_f1": 0.668468058711251,
+    "mel_recall": 0.7197197197197197,
+    "malignant_sensitivity": 0.706182643221781,
+    "malignant_specificity": 0.8943010901062509,
+    "auc_malignant_vs_benign": 0.9096718175713916,
+    "auc_per_class": {
+      "akiec": 0.9229164273955821,
+      "bcc": 0.9796334211178687,
+      "bkl": 0.953730761252852,
+      "df": 0.9905681273035131,
+      "mel": 0.9072688966584859,
+      "nv": 0.9573687808081345,
+      "vasc": 0.9903757597676177
+    },
+    "auc_macro_ovr": 0.9574088820434363
+  },
+  "test_ensemble": {
+    "n": 1005,
+    "acc": 0.8328358208955224,
+    "bal_acc": 0.6896038061698972,
+    "macro_f1": 0.7164834478283354,
+    "mel_recall": 0.7807017543859649,
+    "malignant_sensitivity": 0.7958115183246073,
+    "malignant_specificity": 0.8955773955773956,
+    "auc_malignant_vs_benign": 0.9345549738219896,
+    "auc_per_class": {
+      "akiec": 0.9745158002038736,
+      "bcc": 0.9947875376565721,
+      "bkl": 0.9625700267291568,
+      "df": 0.9779338014042126,
+      "mel": 0.9271565558115266,
+      "nv": 0.9733905236730747,
+      "vasc": 0.9695959595959596
+    },
+    "auc_macro_ovr": 0.9685643150106252
+  },
+  "per_fold": {
+    "OOF fold 0": {
+      "n": 1820,
+      "acc": 0.7835,
+      "bal_acc": 0.6526,
+      "macro_f1": 0.6688,
+      "mel_recall": 0.6875,
+      "malignant_sensitivity": 0.6718,
+      "malignant_specificity": 0.8681,
+      "auc_malignant_vs_benign": 0.8868,
+      "auc_macro_ovr": 0.9528
+    },
+    "OOF fold 1": {
+      "n": 1776,
+      "acc": 0.79,
+      "bal_acc": 0.6275,
+      "macro_f1": 0.6192,
+      "mel_recall": 0.7929,
+      "malignant_sensitivity": 0.8184,
+      "malignant_specificity": 0.8775,
+      "auc_malignant_vs_benign": 0.9312,
+      "auc_macro_ovr": 0.9518
+    },
+    "OOF fold 2": {
+      "n": 1803,
+      "acc": 0.8092,
+      "bal_acc": 0.6976,
+      "macro_f1": 0.6935,
+      "mel_recall": 0.6573,
+      "malignant_sensitivity": 0.671,
+      "malignant_specificity": 0.9272,
+      "auc_malignant_vs_benign": 0.9269,
+      "auc_macro_ovr": 0.9623
+    },
+    "OOF fold 3": {
+      "n": 1778,
+      "acc": 0.8155,
+      "bal_acc": 0.6746,
+      "macro_f1": 0.6826,
+      "mel_recall": 0.6941,
+      "malignant_sensitivity": 0.6441,
+      "malignant_specificity": 0.9143,
+      "auc_malignant_vs_benign": 0.9108,
+      "auc_macro_ovr": 0.9614
+    },
+    "OOF fold 4": {
+      "n": 1833,
+      "acc": 0.7921,
+      "bal_acc": 0.6743,
+      "macro_f1": 0.6637,
+      "mel_recall": 0.7816,
+      "malignant_sensitivity": 0.7291,
+      "malignant_specificity": 0.8863,
+      "auc_malignant_vs_benign": 0.9014,
+      "auc_macro_ovr": 0.9602
+    },
+    "TEST model fold 0": {
+      "n": 1005,
+      "acc": 0.805,
+      "bal_acc": 0.6542,
+      "macro_f1": 0.6551,
+      "mel_recall": 0.807,
+      "malignant_sensitivity": 0.7958,
+      "malignant_specificity": 0.8735,
+      "auc_malignant_vs_benign": 0.9147,
+      "auc_macro_ovr": 0.957
+    },
+    "TEST model fold 1": {
+      "n": 1005,
+      "acc": 0.794,
+      "bal_acc": 0.6336,
+      "macro_f1": 0.6354,
+      "mel_recall": 0.7281,
+      "malignant_sensitivity": 0.7644,
+      "malignant_specificity": 0.8686,
+      "auc_malignant_vs_benign": 0.9121,
+      "auc_macro_ovr": 0.9549
+    },
+    "TEST model fold 2": {
+      "n": 1005,
+      "acc": 0.8269,
+      "bal_acc": 0.6917,
+      "macro_f1": 0.7124,
+      "mel_recall": 0.7105,
+      "malignant_sensitivity": 0.7539,
+      "malignant_specificity": 0.9042,
+      "auc_malignant_vs_benign": 0.9372,
+      "auc_macro_ovr": 0.9635
+    },
+    "TEST model fold 3": {
+      "n": 1005,
+      "acc": 0.809,
+      "bal_acc": 0.661,
+      "macro_f1": 0.6823,
+      "mel_recall": 0.7018,
+      "malignant_sensitivity": 0.7173,
+      "malignant_specificity": 0.898,
+      "auc_malignant_vs_benign": 0.9168,
+      "auc_macro_ovr": 0.9508
+    },
+    "TEST model fold 4": {
+      "n": 1005,
+      "acc": 0.8189,
+      "bal_acc": 0.6867,
+      "macro_f1": 0.6913,
+      "mel_recall": 0.7456,
+      "malignant_sensitivity": 0.7749,
+      "malignant_specificity": 0.9042,
+      "auc_malignant_vs_benign": 0.9306,
+      "auc_macro_ovr": 0.9611
+    }
+  },
+  "calibration": {
+    "OOF mentah": {
+      "ece": 0.15099966065704776,
+      "brier": 0.3432747067548185,
+      "log_loss": 1.145801236854442
+    },
+    "OOF T=3.606 (in-sample)": {
+      "ece": 0.013239917059097725,
+      "brier": 0.2809290006893385,
+      "log_loss": 0.5469518786486659
+    },
+    "TEST mentah (rata-rata prob)": {
+      "ece": 0.0659995002847691,
+      "brier": 0.24880120995149274,
+      "log_loss": 0.6137266102977336
+    },
+    "TEST T=3.606 (rata-rata logit / T)": {
+      "ece": 0.027295207544920364,
+      "brier": 0.22767794145886042,
+      "log_loss": 0.43739464725083194
+    }
+  },
+  "v1_baseline_test": {
+    "acc": 0.8308,
+    "bal_acc": 0.6521,
+    "macro_f1": 0.6966,
+    "mel_recall": 0.6053
+  },
+  "fold_source": "folds.csv: /kaggle/input/datasets/glennn0/results5/effnet_v3_deliverables/folds.csv",
+  "folds_md5": "d50d0503d2ff0803eea310540b675567",
+  "train_config": {
+    "SEED": 42,
+    "ARCH": "efficientnet_b2",
+    "IMG_H": 288,
+    "IMG_W": 384,
+    "EPOCHS": 20,
+    "WARMUP_EPOCHS": 1,
+    "BATCH_SIZE": 32,
+    "LR_BACKBONE": 0.0002,
+    "LR_HEAD": 0.001,
+    "MIN_LR_RATIO": 0.01,
+    "WEIGHT_DECAY": 0.01,
+    "GRAD_CLIP": 1.0,
+    "DROP_RATE": 0.3,
+    "DROP_PATH_RATE": 0.2,
+    "LABEL_SMOOTHING": 0.0,
+    "IMBALANCE_MODE": "loss_weights",
+    "CLASS_WEIGHT_POWER": 0.75,
+    "SAMPLER_POWER": 0.5,
+    "USE_EMA": true,
+    "EMA_DECAY": 0.998,
+    "MIX_MODE": "none",
+    "MIX_PROB": 0.3,
+    "MIX_ALPHA": 0.4,
+    "RRC_AREA_MIN": 0.65,
+    "TTA_MODE": "none",
+    "QUICK_TEST": false
+  }
+}

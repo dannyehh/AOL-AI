@@ -1,0 +1,588 @@
+{
+  "folds_md5": "d50d0503d2ff0803eea310540b675567",
+  "feature_columns": [
+    "age",
+    "sex_female",
+    "sex_male",
+    "sex_unknown",
+    "localization_abdomen",
+    "localization_acral",
+    "localization_back",
+    "localization_chest",
+    "localization_ear",
+    "localization_face",
+    "localization_foot",
+    "localization_genital",
+    "localization_hand",
+    "localization_lower_extremity",
+    "localization_neck",
+    "localization_scalp",
+    "localization_trunk",
+    "localization_unknown",
+    "localization_upper_extremity"
+  ],
+  "train_logs": {
+    "LogisticRegression": [
+      {
+        "fold": 0,
+        "params": {
+          "C": 0.05
+        },
+        "inner_ll": 0.9114,
+        "ho_ll": 0.929
+      },
+      {
+        "fold": 1,
+        "params": {
+          "C": 0.05
+        },
+        "inner_ll": 0.9269,
+        "ho_ll": 0.897
+      },
+      {
+        "fold": 2,
+        "params": {
+          "C": 0.05
+        },
+        "inner_ll": 0.9135,
+        "ho_ll": 0.9354
+      },
+      {
+        "fold": 3,
+        "params": {
+          "C": 0.05
+        },
+        "inner_ll": 0.925,
+        "ho_ll": 0.887
+      },
+      {
+        "fold": 4,
+        "params": {
+          "C": 0.05
+        },
+        "inner_ll": 0.9178,
+        "ho_ll": 0.9247
+      }
+    ],
+    "RandomForest": [
+      {
+        "fold": 0,
+        "params": {
+          "max_depth": 8,
+          "min_samples_leaf": 5
+        },
+        "inner_ll": 0.929,
+        "ho_ll": 0.9243
+      },
+      {
+        "fold": 1,
+        "params": {
+          "max_depth": 8,
+          "min_samples_leaf": 5
+        },
+        "inner_ll": 0.9416,
+        "ho_ll": 0.9136
+      },
+      {
+        "fold": 2,
+        "params": {
+          "max_depth": 8,
+          "min_samples_leaf": 5
+        },
+        "inner_ll": 0.9269,
+        "ho_ll": 0.9537
+      },
+      {
+        "fold": 3,
+        "params": {
+          "max_depth": 8,
+          "min_samples_leaf": 5
+        },
+        "inner_ll": 0.94,
+        "ho_ll": 0.8986
+      },
+      {
+        "fold": 4,
+        "params": {
+          "max_depth": 8,
+          "min_samples_leaf": 5
+        },
+        "inner_ll": 0.9275,
+        "ho_ll": 0.9348
+      }
+    ],
+    "MLP": [
+      {
+        "fold": 0,
+        "params": {
+          "alpha": 0.0001
+        },
+        "inner_ll": 0.9347,
+        "ho_ll": 0.9477
+      },
+      {
+        "fold": 1,
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_ll": 0.9696,
+        "ho_ll": 0.9035
+      },
+      {
+        "fold": 2,
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_ll": 0.9663,
+        "ho_ll": 0.9383
+      },
+      {
+        "fold": 3,
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_ll": 0.9672,
+        "ho_ll": 0.8839
+      },
+      {
+        "fold": 4,
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_ll": 0.9369,
+        "ho_ll": 0.9508
+      }
+    ]
+  },
+  "temperature": {
+    "XGBoost": 1.008997,
+    "RandomForest": 0.97357,
+    "MLP": 0.991449,
+    "LogisticRegression": 1.00464,
+    "ClassPrior": 1.001758
+  },
+  "metrics": {
+    "OOF XGBoost": {
+      "acc": 0.6960044395116537,
+      "bal_acc": 0.19611729764077981,
+      "macro_f1": 0.18685956409287563,
+      "auc_malignant_vs_benign": 0.7877524926503512,
+      "sens_at_spec_80": 0.6398184912081679,
+      "auc_macro_ovr": 0.7689830316457166,
+      "log_loss": 0.916781420863554,
+      "brier": 0.42367659871893504,
+      "ece": 0.011464105900392046
+    },
+    "OOF RandomForest": {
+      "acc": 0.6945615982241954,
+      "bal_acc": 0.1875899678994883,
+      "macro_f1": 0.18217148381412,
+      "auc_malignant_vs_benign": 0.7824962640280434,
+      "sens_at_spec_80": 0.6256381168462848,
+      "auc_macro_ovr": 0.7649565294961752,
+      "log_loss": 0.9250118767034813,
+      "brier": 0.4245827072265409,
+      "ece": 0.028739152258957505
+    },
+    "OOF MLP": {
+      "acc": 0.6974472807991121,
+      "bal_acc": 0.200211600496463,
+      "macro_f1": 0.1881218678365642,
+      "auc_malignant_vs_benign": 0.7874064656871727,
+      "sens_at_spec_80": 0.6307430516165626,
+      "auc_macro_ovr": 0.755070539885161,
+      "log_loss": 0.9253287584697222,
+      "brier": 0.42423262658103766,
+      "ece": 0.021324698480906828
+    },
+    "OOF LogisticRegression": {
+      "acc": 0.695338512763596,
+      "bal_acc": 0.2012022392985468,
+      "macro_f1": 0.19667171534071098,
+      "auc_malignant_vs_benign": 0.7899302083730384,
+      "sens_at_spec_80": 0.6375496313102665,
+      "auc_macro_ovr": 0.7670700332248738,
+      "log_loss": 0.9150984239190533,
+      "brier": 0.42286009341278363,
+      "ece": 0.026684281563184302
+    },
+    "OOF ClassPrior": {
+      "acc": 0.6701442841287458,
+      "bal_acc": 0.14285714285714285,
+      "macro_f1": 0.11464266727424623,
+      "auc_malignant_vs_benign": 0.4797535483417513,
+      "sens_at_spec_80": 0.0,
+      "auc_macro_ovr": 0.45543845960985135,
+      "log_loss": 1.133771045611914,
+      "brier": 0.5230820692225012,
+      "ece": 0.006029480130134029
+    },
+    "TEST XGBoost": {
+      "acc": 0.7024875621890547,
+      "bal_acc": 0.20745545248234482,
+      "macro_f1": 0.2004748000983224,
+      "auc_malignant_vs_benign": 0.7505692270090176,
+      "sens_at_spec_80": 0.5287958115183246,
+      "auc_macro_ovr": 0.8004507866514322,
+      "log_loss": 0.9290333414364361,
+      "brier": 0.4347848272372645,
+      "ece": 0.06676184664464206
+    },
+    "TEST RandomForest": {
+      "acc": 0.6935323383084577,
+      "bal_acc": 0.21297880952805187,
+      "macro_f1": 0.22266388156888509,
+      "auc_malignant_vs_benign": 0.7476426926688707,
+      "sens_at_spec_80": 0.45549738219895286,
+      "auc_macro_ovr": 0.7750147109953961,
+      "log_loss": 0.9454919085323773,
+      "brier": 0.43967553064047954,
+      "ece": 0.0435536769820365
+    },
+    "TEST MLP": {
+      "acc": 0.7044776119402985,
+      "bal_acc": 0.20892276393939824,
+      "macro_f1": 0.20248531433862718,
+      "auc_malignant_vs_benign": 0.7520710858407194,
+      "sens_at_spec_80": 0.5549738219895288,
+      "auc_macro_ovr": 0.757204932721072,
+      "log_loss": 0.9416070099829221,
+      "brier": 0.4342521715099417,
+      "ece": 0.04026136533945242
+    },
+    "TEST LogisticRegression": {
+      "acc": 0.7014925373134329,
+      "bal_acc": 0.2078476284535394,
+      "macro_f1": 0.20592585457936843,
+      "auc_malignant_vs_benign": 0.7530423093250319,
+      "sens_at_spec_80": 0.5235602094240838,
+      "auc_macro_ovr": 0.7745907409613378,
+      "log_loss": 0.9337951300110172,
+      "brier": 0.4339322068991867,
+      "ece": 0.04605656865422806
+    },
+    "TEST ClassPrior": {
+      "acc": 0.663681592039801,
+      "bal_acc": 0.14285714285714285,
+      "macro_f1": 0.11397812713602187,
+      "auc_malignant_vs_benign": 0.5,
+      "sens_at_spec_80": 0.0,
+      "auc_macro_ovr": 0.5,
+      "log_loss": 1.1261770943255591,
+      "brier": 0.5281757394383766,
+      "ece": 0.005600407443456468
+    }
+  },
+  "bootstrap": [
+    {
+      "set": "OOF",
+      "pembanding": "RandomForest",
+      "metrik": "acc",
+      "selisih (XGB - pembanding)": 0.0014,
+      "CI95 bawah": -0.0032,
+      "CI95 atas": 0.0063,
+      "keterangan": "tidak beda nyata"
+    },
+    {
+      "set": "OOF",
+      "pembanding": "RandomForest",
+      "metrik": "auc_malignant_vs_benign",
+      "selisih (XGB - pembanding)": 0.0053,
+      "CI95 bawah": 0.0004,
+      "CI95 atas": 0.0101,
+      "keterangan": "XGBoost unggul nyata"
+    },
+    {
+      "set": "OOF",
+      "pembanding": "RandomForest",
+      "metrik": "auc_macro_ovr",
+      "selisih (XGB - pembanding)": 0.004,
+      "CI95 bawah": -0.0052,
+      "CI95 atas": 0.0141,
+      "keterangan": "tidak beda nyata"
+    },
+    {
+      "set": "OOF",
+      "pembanding": "RandomForest",
+      "metrik": "log_loss",
+      "selisih (XGB - pembanding)": -0.0082,
+      "CI95 bawah": -0.0149,
+      "CI95 atas": -0.0021,
+      "keterangan": "XGBoost unggul nyata"
+    },
+    {
+      "set": "OOF",
+      "pembanding": "MLP",
+      "metrik": "acc",
+      "selisih (XGB - pembanding)": -0.0014,
+      "CI95 bawah": -0.005,
+      "CI95 atas": 0.0021,
+      "keterangan": "tidak beda nyata"
+    },
+    {
+      "set": "OOF",
+      "pembanding": "MLP",
+      "metrik": "auc_malignant_vs_benign",
+      "selisih (XGB - pembanding)": 0.0003,
+      "CI95 bawah": -0.005,
+      "CI95 atas": 0.0054,
+      "keterangan": "tidak beda nyata"
+    },
+    {
+      "set": "OOF",
+      "pembanding": "MLP",
+      "metrik": "auc_macro_ovr",
+      "selisih (XGB - pembanding)": 0.0139,
+      "CI95 bawah": 0.0006,
+      "CI95 atas": 0.0279,
+      "keterangan": "XGBoost unggul nyata"
+    },
+    {
+      "set": "OOF",
+      "pembanding": "MLP",
+      "metrik": "log_loss",
+      "selisih (XGB - pembanding)": -0.0085,
+      "CI95 bawah": -0.016,
+      "CI95 atas": -0.0015,
+      "keterangan": "XGBoost unggul nyata"
+    },
+    {
+      "set": "OOF",
+      "pembanding": "LogisticRegression",
+      "metrik": "acc",
+      "selisih (XGB - pembanding)": 0.0007,
+      "CI95 bawah": -0.0028,
+      "CI95 atas": 0.0041,
+      "keterangan": "tidak beda nyata"
+    },
+    {
+      "set": "OOF",
+      "pembanding": "LogisticRegression",
+      "metrik": "auc_malignant_vs_benign",
+      "selisih (XGB - pembanding)": -0.0022,
+      "CI95 bawah": -0.0061,
+      "CI95 atas": 0.0016,
+      "keterangan": "tidak beda nyata"
+    },
+    {
+      "set": "OOF",
+      "pembanding": "LogisticRegression",
+      "metrik": "auc_macro_ovr",
+      "selisih (XGB - pembanding)": 0.0019,
+      "CI95 bawah": -0.0068,
+      "CI95 atas": 0.0114,
+      "keterangan": "tidak beda nyata"
+    },
+    {
+      "set": "OOF",
+      "pembanding": "LogisticRegression",
+      "metrik": "log_loss",
+      "selisih (XGB - pembanding)": 0.0017,
+      "CI95 bawah": -0.0034,
+      "CI95 atas": 0.0067,
+      "keterangan": "tidak beda nyata"
+    },
+    {
+      "set": "OOF",
+      "pembanding": "ClassPrior",
+      "metrik": "acc",
+      "selisih (XGB - pembanding)": 0.0259,
+      "CI95 bawah": 0.0193,
+      "CI95 atas": 0.0324,
+      "keterangan": "XGBoost unggul nyata"
+    },
+    {
+      "set": "OOF",
+      "pembanding": "ClassPrior",
+      "metrik": "auc_malignant_vs_benign",
+      "selisih (XGB - pembanding)": 0.308,
+      "CI95 bawah": 0.2818,
+      "CI95 atas": 0.3343,
+      "keterangan": "XGBoost unggul nyata"
+    },
+    {
+      "set": "OOF",
+      "pembanding": "ClassPrior",
+      "metrik": "auc_macro_ovr",
+      "selisih (XGB - pembanding)": 0.3135,
+      "CI95 bawah": 0.2927,
+      "CI95 atas": 0.3345,
+      "keterangan": "XGBoost unggul nyata"
+    },
+    {
+      "set": "OOF",
+      "pembanding": "ClassPrior",
+      "metrik": "log_loss",
+      "selisih (XGB - pembanding)": -0.217,
+      "CI95 bawah": -0.233,
+      "CI95 atas": -0.2017,
+      "keterangan": "XGBoost unggul nyata"
+    },
+    {
+      "set": "TEST",
+      "pembanding": "RandomForest",
+      "metrik": "acc",
+      "selisih (XGB - pembanding)": 0.009,
+      "CI95 bawah": -0.0077,
+      "CI95 atas": 0.027,
+      "keterangan": "tidak beda nyata"
+    },
+    {
+      "set": "TEST",
+      "pembanding": "RandomForest",
+      "metrik": "auc_malignant_vs_benign",
+      "selisih (XGB - pembanding)": 0.0029,
+      "CI95 bawah": -0.0087,
+      "CI95 atas": 0.0136,
+      "keterangan": "tidak beda nyata"
+    },
+    {
+      "set": "TEST",
+      "pembanding": "RandomForest",
+      "metrik": "auc_macro_ovr",
+      "selisih (XGB - pembanding)": 0.0254,
+      "CI95 bawah": 0.0084,
+      "CI95 atas": 0.044,
+      "keterangan": "XGBoost unggul nyata"
+    },
+    {
+      "set": "TEST",
+      "pembanding": "RandomForest",
+      "metrik": "log_loss",
+      "selisih (XGB - pembanding)": -0.0165,
+      "CI95 bawah": -0.0342,
+      "CI95 atas": 0.0043,
+      "keterangan": "tidak beda nyata"
+    },
+    {
+      "set": "TEST",
+      "pembanding": "MLP",
+      "metrik": "acc",
+      "selisih (XGB - pembanding)": -0.002,
+      "CI95 bawah": -0.0112,
+      "CI95 atas": 0.0079,
+      "keterangan": "tidak beda nyata"
+    },
+    {
+      "set": "TEST",
+      "pembanding": "MLP",
+      "metrik": "auc_malignant_vs_benign",
+      "selisih (XGB - pembanding)": -0.0015,
+      "CI95 bawah": -0.0132,
+      "CI95 atas": 0.0138,
+      "keterangan": "tidak beda nyata"
+    },
+    {
+      "set": "TEST",
+      "pembanding": "MLP",
+      "metrik": "auc_macro_ovr",
+      "selisih (XGB - pembanding)": 0.0432,
+      "CI95 bawah": 0.0054,
+      "CI95 atas": 0.0894,
+      "keterangan": "XGBoost unggul nyata"
+    },
+    {
+      "set": "TEST",
+      "pembanding": "MLP",
+      "metrik": "log_loss",
+      "selisih (XGB - pembanding)": -0.0126,
+      "CI95 bawah": -0.0301,
+      "CI95 atas": 0.0052,
+      "keterangan": "tidak beda nyata"
+    },
+    {
+      "set": "TEST",
+      "pembanding": "LogisticRegression",
+      "metrik": "acc",
+      "selisih (XGB - pembanding)": 0.001,
+      "CI95 bawah": -0.0118,
+      "CI95 atas": 0.0138,
+      "keterangan": "tidak beda nyata"
+    },
+    {
+      "set": "TEST",
+      "pembanding": "LogisticRegression",
+      "metrik": "auc_malignant_vs_benign",
+      "selisih (XGB - pembanding)": -0.0025,
+      "CI95 bawah": -0.0115,
+      "CI95 atas": 0.0081,
+      "keterangan": "tidak beda nyata"
+    },
+    {
+      "set": "TEST",
+      "pembanding": "LogisticRegression",
+      "metrik": "auc_macro_ovr",
+      "selisih (XGB - pembanding)": 0.0259,
+      "CI95 bawah": -0.0083,
+      "CI95 atas": 0.0676,
+      "keterangan": "tidak beda nyata"
+    },
+    {
+      "set": "TEST",
+      "pembanding": "LogisticRegression",
+      "metrik": "log_loss",
+      "selisih (XGB - pembanding)": -0.0048,
+      "CI95 bawah": -0.0217,
+      "CI95 atas": 0.0119,
+      "keterangan": "tidak beda nyata"
+    },
+    {
+      "set": "TEST",
+      "pembanding": "ClassPrior",
+      "metrik": "acc",
+      "selisih (XGB - pembanding)": 0.0388,
+      "CI95 bawah": 0.0132,
+      "CI95 atas": 0.0642,
+      "keterangan": "XGBoost unggul nyata"
+    },
+    {
+      "set": "TEST",
+      "pembanding": "ClassPrior",
+      "metrik": "auc_malignant_vs_benign",
+      "selisih (XGB - pembanding)": 0.2506,
+      "CI95 bawah": 0.201,
+      "CI95 atas": 0.3051,
+      "keterangan": "XGBoost unggul nyata"
+    },
+    {
+      "set": "TEST",
+      "pembanding": "ClassPrior",
+      "metrik": "auc_macro_ovr",
+      "selisih (XGB - pembanding)": 0.3005,
+      "CI95 bawah": 0.2655,
+      "CI95 atas": 0.3332,
+      "keterangan": "XGBoost unggul nyata"
+    },
+    {
+      "set": "TEST",
+      "pembanding": "ClassPrior",
+      "metrik": "log_loss",
+      "selisih (XGB - pembanding)": -0.1971,
+      "CI95 bawah": -0.2541,
+      "CI95 atas": -0.1403,
+      "keterangan": "XGBoost unggul nyata"
+    }
+  ],
+  "efisiensi": {
+    "LogisticRegression": {
+      "waktu latih fold 0 (detik)": 0.29,
+      "waktu prediksi 1005 data (ms)": 7.2,
+      "ukuran 1 fold (KB)": 3.4
+    },
+    "RandomForest": {
+      "waktu latih fold 0 (detik)": 1.05,
+      "waktu prediksi 1005 data (ms)": 145.3,
+      "ukuran 1 fold (KB)": 5157.6
+    },
+    "MLP": {
+      "waktu latih fold 0 (detik)": 0.8,
+      "waktu prediksi 1005 data (ms)": 3.69,
+      "ukuran 1 fold (KB)": 51.4
+    },
+    "XGBoost": {
+      "waktu latih fold 0 (detik)": 1.02,
+      "waktu prediksi 1005 data (ms)": 11.96,
+      "ukuran 1 fold (KB)": 1483.3
+    }
+  }
+}

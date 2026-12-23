@@ -1,0 +1,121 @@
+{
+  "oof_logloss": 0.9165800161883507,
+  "oof_macro_f1": 0.18685956409287563,
+  "oof_bal_acc": 0.19611729764077981,
+  "oof_acc": 0.6960044395116537,
+  "oof_mel_recall": 0.04704704704704705,
+  "baseline_logloss_class_prior": 1.1316201318407733,
+  "folds": [
+    {
+      "fold": 0,
+      "params": {
+        "max_depth": 2,
+        "n_estimators": 300,
+        "min_child_weight": 5,
+        "learning_rate": 0.05
+      },
+      "inner_logloss": 0.9138963716977654,
+      "heldout_logloss": 0.9209598590964005,
+      "heldout_macro_f1": 0.1886032165958074
+    },
+    {
+      "fold": 1,
+      "params": {
+        "max_depth": 2,
+        "n_estimators": 300,
+        "min_child_weight": 5,
+        "learning_rate": 0.05
+      },
+      "inner_logloss": 0.9305365231436382,
+      "heldout_logloss": 0.9023112858697008,
+      "heldout_macro_f1": 0.19059722667942497
+    },
+    {
+      "fold": 2,
+      "params": {
+        "max_depth": 3,
+        "n_estimators": 150,
+        "min_child_weight": 5,
+        "learning_rate": 0.05
+      },
+      "inner_logloss": 0.9127919520764661,
+      "heldout_logloss": 0.9465484340838645,
+      "heldout_macro_f1": 0.17646796552883406
+    },
+    {
+      "fold": 3,
+      "params": {
+        "max_depth": 2,
+        "n_estimators": 300,
+        "min_child_weight": 1,
+        "learning_rate": 0.05
+      },
+      "inner_logloss": 0.9264047421797952,
+      "heldout_logloss": 0.8789397687705989,
+      "heldout_macro_f1": 0.19304229186146285
+    },
+    {
+      "fold": 4,
+      "params": {
+        "max_depth": 3,
+        "n_estimators": 150,
+        "min_child_weight": 5,
+        "learning_rate": 0.05
+      },
+      "inner_logloss": 0.9158622985710597,
+      "heldout_logloss": 0.9330891560663782,
+      "heldout_macro_f1": 0.18364185649725173
+    }
+  ],
+  "feature_columns": [
+    "age",
+    "sex_female",
+    "sex_male",
+    "sex_unknown",
+    "localization_abdomen",
+    "localization_acral",
+    "localization_back",
+    "localization_chest",
+    "localization_ear",
+    "localization_face",
+    "localization_foot",
+    "localization_genital",
+    "localization_hand",
+    "localization_lower extremity",
+    "localization_neck",
+    "localization_scalp",
+    "localization_trunk",
+    "localization_unknown",
+    "localization_upper extremity"
+  ],
+  "param_grid": {
+    "max_depth": [
+      2,
+      3,
+      4
+    ],
+    "n_estimators": [
+      150,
+      300
+    ],
+    "min_child_weight": [
+      1,
+      5
+    ],
+    "learning_rate": [
+      0.05
+    ]
+  },
+  "sample_weight_power": 0.0,
+  "seed": 42,
+  "class_order": [
+    "akiec",
+    "bcc",
+    "bkl",
+    "df",
+    "mel",
+    "nv",
+    "vasc"
+  ],
+  "xgboost_version": "3.4.1"
+}
